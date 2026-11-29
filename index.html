@@ -134,15 +134,18 @@ const DEFAULT_STOCK_STRUCTURE = [
   }
 ];
 
-// Default menu items matching requested prices
+// Initial default menu with updated prices
 const defaultData = {
   menu: [
-    {id:'m1', name:'Burger Ayam', price:5.50},
-    {id:'m2', name:'Burger Daging', price:5.50},
-    {id:'m3', name:'Benjo', price:3.50},
-    {id:'m4', name:'Oblong Ayam', price:8.50},
-    {id:'m5', name:'Oblong Daging', price:9.00},
-    {id:'m6', name:'Oblong Kambing', price:10.50}
+    {id:'m1', name:'Burger Chicken', price:5.50},
+    {id:'m2', name:'Burger Beef', price:5.50},
+    {id:'m3', name:'Burger Special', price:6.50},
+    {id:'m4', name:'Burger Double', price:8.50},
+    {id:'m5', name:'Burger Pattaya', price:11.00},
+    {id:'m6', name:'Benjo', price:3.50},
+    {id:'m7', name:'Oblong Ayam', price:8.50},
+    {id:'m8', name:'Oblong Daging', price:9.00},
+    {id:'m9', name:'Oblong Kambing', price:10.50}
   ],
   orders: [],
   stockClosing: {}, 
@@ -181,30 +184,40 @@ const formatDMY = dStr => {
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
 
-// Dynamic lookup of base price from Settings (S.menu)
-function getBaseMenuPrice(type, meat){
-  let searchName = '';
-  if(type === 'burger'){
-    searchName = meat === 'ayam' ? 'ayam' : 'daging';
-  } else if(type === 'oblong'){
-    if(meat === 'kambing') searchName = 'oblong kambing';
-    else if(meat === 'daging') searchName = 'oblong daging';
-    else searchName = 'oblong ayam';
-  } else if(type === 'benjo'){
-    searchName = 'benjo';
+// Dynamic lookup of Burger Style prices (Normal 5.50, Special 6.50, Double 8.50, Pattaya 11.00)
+function getBurgerStylePrice(style){
+  if(style === 'special'){
+    const f = S.menu.find(m => m.name.toLowerCase().includes('special'));
+    return f ? Number(f.price) : 6.50;
   }
+  if(style === 'double'){
+    const f = S.menu.find(m => m.name.toLowerCase().includes('double'));
+    return f ? Number(f.price) : 8.50;
+  }
+  if(style === 'pattaya'){
+    const f = S.menu.find(m => m.name.toLowerCase().includes('pattaya') || m.name.toLowerCase().includes('pataya'));
+    return f ? Number(f.price) : 11.00;
+  }
+  // Normal burger style
+  const f = S.menu.find(m => m.name.toLowerCase().includes('burger chicken') || m.name.toLowerCase().includes('burger ayam') || m.name.toLowerCase().includes('burger beef') || m.name.toLowerCase().includes('burger daging'));
+  return f ? Number(f.price) : 5.50;
+}
 
-  const found = S.menu.find(m => {
-    const n = m.name.toLowerCase();
-    if(type === 'burger') return n.includes('burger') && n.includes(searchName);
-    return n.includes(searchName);
-  });
-  if(found) return Number(found.price) || 0;
-
-  // Fallback defaults if name was changed in settings
-  if(type === 'burger') return 5.50;
-  if(type === 'oblong') return meat === 'kambing' ? 10.50 : (meat === 'daging' ? 9.00 : 8.50);
-  if(type === 'benjo') return 3.50;
+// Dynamic lookup of Oblong and Benjo base prices from Settings
+function getBaseMenuPrice(type, meat){
+  if(type === 'oblong'){
+    let target = 'oblong daging';
+    if(meat === 'kambing') target = 'oblong kambing';
+    else if(meat === 'ayam') target = 'oblong ayam';
+    
+    const f = S.menu.find(m => m.name.toLowerCase().includes(target));
+    if(f) return Number(f.price);
+    return meat === 'kambing' ? 10.50 : (meat === 'daging' ? 9.00 : 8.50);
+  }
+  if(type === 'benjo'){
+    const f = S.menu.find(m => m.name.toLowerCase().includes('benjo'));
+    return f ? Number(f.price) : 3.50;
+  }
   return 5.50;
 }
 
@@ -331,7 +344,7 @@ function openWizard(category){
     activeWizard = {
       type: 'burger',
       meat: 'ayam', // 'ayam' or 'daging'
-      styles: { special: false, double: false, pattaya: false },
+      style: 'normal', // 'normal', 'special', 'double', 'pattaya'
       cheese: false,
       selected: { sayur: '', bawang: '', coleslaw: '', sosCili: '', sosBp: '', mayo: '' },
       customText: ''
@@ -358,17 +371,17 @@ function openWizard(category){
 
 function calcWizardPrice(){
   if(!activeWizard) return 0;
-  let p = getBaseMenuPrice(activeWizard.type, activeWizard.meat);
+  let p = 0;
 
   if(activeWizard.type === 'burger'){
-    if(activeWizard.styles.special) p += 1.00;
-    if(activeWizard.styles.double) p += 3.00;
-    if(activeWizard.styles.pattaya) p += 2.50;
+    // Step 2 fixed price for chosen style
+    p = getBurgerStylePrice(activeWizard.style);
     if(activeWizard.cheese) p += 2.00;
   } else if(activeWizard.type === 'oblong'){
+    p = getBaseMenuPrice('oblong', activeWizard.meat);
     if(activeWizard.cheese) p += 2.00;
   } else if(activeWizard.type === 'benjo'){
-    p += (activeWizard.extraEggs * 1.00);
+    p = getBaseMenuPrice('benjo') + (activeWizard.extraEggs * 1.00);
     if(activeWizard.cheese) p += 2.00;
   }
   return p;
@@ -389,7 +402,6 @@ function renderWizardModal(){
   if(activeWizard.type === 'burger'){
     title = "🍔 Burger Wizard";
     const isDaging = activeWizard.meat === 'daging';
-    const isNormal = !activeWizard.styles.special && !activeWizard.styles.double && !activeWizard.styles.pattaya;
 
     bodyHtml = `
       <div class="zus-section">
@@ -401,12 +413,20 @@ function renderWizardModal(){
       </div>
 
       <div class="zus-section">
-        <div class="zus-section-title">Step 2: Choose Style (Stackable)</div>
+        <div class="zus-section-title">Step 2: Choose Style (Fixed Price)</div>
         <div class="zus-options">
-          <button type="button" class="zus-btn ${isNormal?'active':''}" data-act="wz_style_normal">Normal (Standard)</button>
-          <button type="button" class="zus-btn addon ${activeWizard.styles.special?'active':''}" data-act="wz_style" data-val="special">Special (+RM 1.00)</button>
-          <button type="button" class="zus-btn addon ${activeWizard.styles.double?'active':''}" data-act="wz_style" data-val="double">Double (+RM 3.00)</button>
-          <button type="button" class="zus-btn addon ${activeWizard.styles.pattaya?'active':''}" data-act="wz_style" data-val="pattaya">Pattaya (+RM 2.50)</button>
+          <button type="button" class="zus-btn ${activeWizard.style==='normal'?'active':''}" data-act="wz_set_style" data-val="normal">
+            Normal (${money(getBurgerStylePrice('normal'))})
+          </button>
+          <button type="button" class="zus-btn ${activeWizard.style==='special'?'active':''}" data-act="wz_set_style" data-val="special">
+            Special (${money(getBurgerStylePrice('special'))})
+          </button>
+          <button type="button" class="zus-btn ${activeWizard.style==='double'?'active':''}" data-act="wz_set_style" data-val="double">
+            Double (${money(getBurgerStylePrice('double'))})
+          </button>
+          <button type="button" class="zus-btn ${activeWizard.style==='pattaya'?'active':''}" data-act="wz_set_style" data-val="pattaya">
+            Pattaya (${money(getBurgerStylePrice('pattaya'))})
+          </button>
         </div>
       </div>
 
@@ -533,7 +553,7 @@ function renderWizardModal(){
         <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:12px;margin:0">
           <div>
             <b>Benjo (Standard)</b>
-            <div class="mu">Includes 1 egg</div>
+            <div class="mu">Includes 1 egg (${money(getBaseMenuPrice('benjo'))})</div>
           </div>
           <div class="q">
             <span style="font-size:13px;font-weight:700">Add Egg (+RM1):</span>
@@ -630,7 +650,7 @@ function renderWizardModal(){
   }
 }
 
-// ----------------- 1. CASHIER ORDER VIEW -----------------
+// ----------------- 1. ORDER VIEW (ONLY 3 MENU HEROES) -----------------
 function vOrder(){
   let total = 0;
 
@@ -827,9 +847,8 @@ function renderEditLiveModal(){
   modal.style.display = 'block';
 }
 
-// ----------------- 3. STAFF MEAL CLAIM SECTION -----------------
+// ----------------- 3. DEDICATED STAFF MEAL CLAIM SECTION -----------------
 function vStaffClaim(){
-  // Exact prices requested: Ayam 5.50, Daging 5.50, Benjo 3.50
   const baseItems = [
     { id: 'sb_ayam', name: 'Burger Ayam', basePrice: 5.50 },
     { id: 'sb_daging', name: 'Burger Daging', basePrice: 5.50 },
@@ -1111,27 +1130,55 @@ function vStock(){
   <button class="whatsapp-btn" data-act="copystockwa" style="margin-top:12px">📱 Copy WhatsApp Laporan Stok</button>`;
 }
 
-// ----------------- 7. CASH REPORT (PRESERVED IN MALAY FOR BOSS) -----------------
+// ----------------- 7. CASH REPORT (AUTO PREVIOUS CLOSING -> TODAY OPENING) -----------------
 let curCashDate = dkey(Date.now());
 
+// Computes the actual or expected closing for a given historical date
+function getDayClosing(dStr){
+  if(!S.cashReports || !S.cashReports[dStr]) return null;
+  const rep = S.cashReports[dStr];
+  if(rep.closing !== '' && rep.closing !== undefined && !isNaN(parseFloat(rep.closing))){
+    return parseFloat(rep.closing);
+  }
+  // If not manually entered, compute expected closing from orders
+  const dayOrders = (S.orders || []).filter(o => dkey(o.t) == dStr);
+  const s = sum(dayOrders);
+  const op = parseFloat(rep.opening) || 0;
+  const pi = parseFloat(rep.paidIn) || 0;
+  const po = parseFloat(rep.paidOut) || 0;
+  return (op + pi + s.custCash - po);
+}
+
+// Automatically retrieves the closing of the previous selling day to become today's opening
 function getPreviousClosing(targetDate){
   S.cashReports = S.cashReports || {};
   const pastDates = Object.keys(S.cashReports)
-    .filter(d => d < targetDate && S.cashReports[d] && S.cashReports[d].closing !== '' && S.cashReports[d].closing !== undefined)
+    .concat((S.orders || []).map(o => dkey(o.t)))
+    .filter((v, i, a) => a.indexOf(v) === i && v < targetDate)
     .sort();
   if(!pastDates.length) return null;
-  const lastDate = pastDates[pastDates.length - 1];
-  return parseFloat(S.cashReports[lastDate].closing) || 0;
+
+  for(let i = pastDates.length - 1; i >= 0; i--){
+    const closing = getDayClosing(pastDates[i]);
+    if(closing !== null && !isNaN(closing)){
+      return closing;
+    }
+  }
+  return null;
 }
 
 function vCash(){
   curCashDate = curCashDate || dkey(Date.now());
   S.cashReports = S.cashReports || {};
-  const cr = S.cashReports[curCashDate] || { opening: '', closing: '', paidOut: '', paidIn: '' };
+  const cr = S.cashReports[curCashDate] = S.cashReports[curCashDate] || { opening: '', closing: '', paidOut: '', paidIn: '' };
   
-  if(cr.opening === '' || cr.opening === undefined){
-    const prevClosing = getPreviousClosing(curCashDate);
-    if(prevClosing !== null) cr.opening = prevClosing.toFixed(2);
+  // Auto-fill opening from previous closing if not locked by manual input
+  const prevClosing = getPreviousClosing(curCashDate);
+  if(prevClosing !== null){
+    if(cr.opening === '' || cr.opening === undefined || cr.isAutoOpening){
+      cr.opening = prevClosing.toFixed(2);
+      cr.isAutoOpening = true;
+    }
   }
 
   const dayOrders = S.orders.filter(o => dkey(o.t) == curCashDate);
@@ -1141,7 +1188,15 @@ function vCash(){
   const po = parseFloat(cr.paidOut) || 0;
   
   const expectedClosing = (op + pi + s.custCash - po);
-  const displayedClosing = (cr.closing !== '' && cr.closing !== undefined) ? cr.closing : (expectedClosing > 0 ? expectedClosing.toFixed(2) : '');
+
+  // Automatically save closing so tomorrow's opening always has the exact closing
+  if(cr.closing === '' || cr.closing === undefined || cr.isAutoClosing){
+    cr.closing = expectedClosing.toFixed(2);
+    cr.isAutoClosing = true;
+    save();
+  }
+
+  const displayedClosing = cr.closing;
 
   return `
   <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1154,7 +1209,7 @@ function vCash(){
       <b style="font-size:16px">🍔 SINGGAH CAFE</b><br><span class="mu">LAPORAN OPENING &amp; CLOSING CASH</span><br><b>Tarikh: ${formatDMY(curCashDate)}</b>
     </div>
     <div class="sec-hdr" style="margin-top:0">📊 RINGKASAN JUALAN &amp; TUNAI</div>
-    <div class="row"><span>Cash Opening (Auto Duit Semalam): RM</span><input class="n" type="number" step="0.1" value="${cr.opening}" data-ch="cashfield" data-f="opening"></div>
+    <div class="row"><span>Cash Opening (Auto Dari Semalam): RM</span><input class="n" type="number" step="0.1" value="${cr.opening}" data-ch="cashfield" data-f="opening"></div>
     <div class="row"><span>Paid In: RM</span><input class="n" type="number" step="0.1" value="${cr.paidIn}" data-ch="cashfield" data-f="paidIn"></div>
     <div class="row"><span>Paid Out: RM</span><input class="n" type="number" step="0.1" value="${cr.paidOut}" data-ch="cashfield" data-f="paidOut"></div>
     <div class="row" style="background:rgba(255,107,0,0.06);padding:8px;border-radius:8px;margin:6px 0"><span><b>💵 Jualan Cash (Auto):</b></span><b>RM ${(s.custCash).toFixed(2)}</b></div>
@@ -1262,16 +1317,9 @@ document.addEventListener('click', async e => {
   else if(a=='wz_meat'){
     if(activeWizard){ activeWizard.meat = b.dataset.val; renderWizardModal(); }
   }
-  else if(a=='wz_style_normal'){
+  else if(a=='wz_set_style'){
     if(activeWizard && activeWizard.type === 'burger'){
-      activeWizard.styles = { special: false, double: false, pattaya: false };
-      renderWizardModal();
-    }
-  }
-  else if(a=='wz_style'){
-    if(activeWizard && activeWizard.type === 'burger'){
-      const val = b.dataset.val;
-      activeWizard.styles[val] = !activeWizard.styles[val];
+      activeWizard.style = b.dataset.val; // 'normal', 'special', 'double', 'pattaya'
       renderWizardModal();
     }
   }
@@ -1313,12 +1361,12 @@ document.addEventListener('click', async e => {
 
       if(activeWizard.type === 'burger'){
         const meatName = (activeWizard.meat === 'ayam' ? 'Chicken' : 'Beef');
-        const styleList = [];
-        if(activeWizard.styles.special) styleList.push('Special');
-        if(activeWizard.styles.double) styleList.push('Double');
-        if(activeWizard.styles.pattaya) styleList.push('Pattaya');
+        let styleName = 'Normal';
+        if(activeWizard.style === 'special') styleName = 'Special';
+        else if(activeWizard.style === 'double') styleName = 'Double';
+        else if(activeWizard.style === 'pattaya') styleName = 'Pattaya';
         
-        itemName = `Burger ${meatName}${styleList.length ? ` (${styleList.join(', ')})` : ''}`;
+        itemName = `Burger ${meatName} (${styleName})`;
       } else if(activeWizard.type === 'oblong'){
         const meatCap = activeWizard.meat.charAt(0).toUpperCase() + activeWizard.meat.slice(1);
         itemName = `Oblong ${meatCap}`;
@@ -1423,7 +1471,7 @@ document.addEventListener('click', async e => {
   else if(a=='edit_add_item'){
     if(editingLiveOrder){
       editingLiveOrder.items = editingLiveOrder.items || [];
-      editingLiveOrder.items.push({ n: 'Burger Chicken', q: 1, p: 5.50, note: '' });
+      editingLiveOrder.items.push({ n: 'Burger Chicken (Normal)', q: 1, p: 5.50, note: '' });
       renderEditLiveModal();
     }
   }
@@ -1445,7 +1493,7 @@ document.addEventListener('click', async e => {
     }
   }
 
-  // Staff Meal Builder Actions (Preserves staff name!)
+  // Staff Meal Builder Actions
   else if(a=='sc_base'){
     const nameInput = $('staffNameInput');
     if(nameInput) staffClaimState.staffName = nameInput.value;
@@ -1606,9 +1654,13 @@ document.addEventListener('change', e => {
   }
   if(c=='cashdate'){ curCashDate = t.value; render(); }
   if(c=='cashfield'){
-    const f = t.dataset.f; S.cashReports = S.cashReports || {};
+    const f = t.dataset.f;
+    S.cashReports = S.cashReports || {};
     S.cashReports[curCashDate] = S.cashReports[curCashDate] || { opening:'', closing:'', paidOut:'', paidIn:'' };
-    S.cashReports[curCashDate][f] = t.value; save();
+    S.cashReports[curCashDate][f] = t.value;
+    if(f === 'opening') S.cashReports[curCashDate].isAutoOpening = false;
+    if(f === 'closing') S.cashReports[curCashDate].isAutoClosing = false;
+    save();
   }
 });
 </script>

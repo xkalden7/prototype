@@ -10,26 +10,23 @@ header{position:sticky;top:0;background:var(--card);z-index:100;border-bottom:1p
 .top-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 nav{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 nav::-webkit-scrollbar{display:none}
-nav button{border:1px solid var(--bd);background:var(--bg);color:var(--mu);padding:9px 14px;font-size:13px;font-weight:700;border-radius:24px;display:inline-flex;align-items:center;gap:6px;position:relative;flex-shrink:0}
+nav button{border:1px solid var(--bd);background:var(--bg);color:var(--mu);padding:10px 15px;font-size:13px;font-weight:700;border-radius:24px;display:inline-flex;align-items:center;gap:6px;position:relative;flex-shrink:0}
 nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .badge-count{background:#e03131;color:#fff;font-size:11px;padding:2px 6px;border-radius:10px;font-weight:800}
 
-/* Category Filter Bar */
-.cat-bar{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;margin:10px 0;padding-bottom:4px;-webkit-overflow-scrolling:touch}
-.cat-bar::-webkit-scrollbar{display:none}
-.cat-btn{background:var(--card);border:1.5px solid var(--bd);color:var(--tx);padding:8px 14px;font-size:13px;font-weight:700;border-radius:10px}
-.cat-btn.active{background:var(--tx);color:var(--bg);border-color:var(--tx)}
-
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,0.03)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
 button{font:inherit;cursor:pointer;border-radius:10px}
-.item{background:var(--card);color:var(--tx);border:1.5px solid var(--bd);border-radius:14px;padding:16px 8px;text-align:center;position:relative;transition:all .1s}
-.item:active{transform:scale(0.97)}
-.item b{display:block;font-size:15px;margin-bottom:4px}.item span{color:var(--ac);font-weight:800;font-size:15px}
-.quick-add-btn{position:absolute;top:6px;right:6px;background:var(--bg);border:1.5px solid var(--bd);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--ac);font-weight:bold}
+
+/* Main 3 Big Menu Buttons */
+.main-menu-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
+.menu-hero-btn{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:24px 8px;text-align:center;cursor:pointer;transition:all .15s}
+.menu-hero-btn:active{transform:scale(0.96);border-color:var(--ac)}
+.menu-hero-btn .icon{font-size:36px;display:block;margin-bottom:6px}
+.menu-hero-btn b{font-size:17px;display:block}
+
 .row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
 .q{display:flex;align-items:center;gap:6px}
-.sm{border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;width:38px;height:38px;font-size:18px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.sm{border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;width:40px;height:40px;font-size:18px;font-weight:bold;display:flex;align-items:center;justify-content:center}
 .big{flex:1;border:0;border-radius:12px;padding:16px;font-size:16px;font-weight:800;color:#fff;text-align:center;min-height:54px}
 .cash{background:var(--ok)}.qr{background:var(--blue)}
 .ghost{background:none;border:1.5px solid var(--bd);color:var(--mu);border-radius:10px;padding:8px 14px;font-weight:600}
@@ -52,7 +49,7 @@ input.n{width:90px}.tot{font-size:24px;font-weight:800}.mu{color:var(--mu);font-
 .sec-hdr{background:rgba(255,107,0,0.08);color:var(--ac);padding:10px 12px;border-radius:10px;font-weight:800;font-size:14px;margin:14px 0 6px}
 .whatsapp-btn{background:#25D366;color:#fff;border:0;padding:14px;font-weight:800;font-size:15px;border-radius:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
 
-/* Customizer Modal */
+/* Customizer Wizard Modal */
 .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:999;display:flex;align-items:flex-end;justify-content:center}
 .modal-sheet{background:var(--card);width:100%;max-width:620px;border-radius:24px 24px 0 0;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 -5px 25px rgba(0,0,0,0.25)}
 .modal-header{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
@@ -61,7 +58,7 @@ input.n{width:90px}.tot{font-size:24px;font-weight:800}.mu{color:var(--mu);font-
 .zus-section{margin-bottom:16px}
 .zus-section-title{font-size:13px;font-weight:800;color:var(--mu);text-transform:uppercase;margin-bottom:8px}
 .zus-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.zus-btn{background:var(--bg);border:1.5px solid var(--bd);padding:12px 8px;border-radius:10px;font-weight:700;font-size:13px;color:var(--tx);text-align:center;user-select:none}
+.zus-btn{background:var(--bg);border:1.5px solid var(--bd);padding:12px 8px;border-radius:10px;font-weight:700;font-size:14px;color:var(--tx);text-align:center;user-select:none}
 .zus-btn:active{transform:scale(0.96)}
 .zus-btn.active{border-color:var(--ac);background:rgba(255,107,0,0.15);color:var(--ac);font-weight:800}
 .zus-btn.addon{border-color:#f59f00}
@@ -79,7 +76,7 @@ input.n{width:90px}.tot{font-size:24px;font-weight:800}.mu{color:var(--mu);font-
 
 <div id="app"></div>
 <div id="toast"></div>
-<div id="customModal" style="display:none"></div>
+<div id="wizardModal" style="display:none"></div>
 <div id="editLiveModal" style="display:none"></div>
 
 <!-- Firebase SDKs -->
@@ -101,6 +98,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
+// Report stock structure preserved in Malay for WhatsApp report
 const DEFAULT_STOCK_STRUCTURE = [
   {
     title: "🥩 1. PATTY & TELUR & Fries",
@@ -136,17 +134,15 @@ const DEFAULT_STOCK_STRUCTURE = [
   }
 ];
 
+// Default menu items matching requested prices
 const defaultData = {
   menu: [
-    {id:'m1',name:'Burger Ayam',price:6},
-    {id:'m2',name:'Burger Daging',price:7},
-    {id:'m3',name:'Benjo',price:4},
-    {id:'m4',name:'Double Burger',price:11},
-    {id:'m5',name:'Oblong Ayam',price:8},
-    {id:'m6',name:'Oblong Daging',price:8},
-    {id:'m7',name:'Oblong Kambing',price:9},
-    {id:'m8',name:'Fries',price:4},
-    {id:'m9',name:'Drink',price:3}
+    {id:'m1', name:'Burger Ayam', price:5.50},
+    {id:'m2', name:'Burger Daging', price:5.50},
+    {id:'m3', name:'Benjo', price:3.50},
+    {id:'m4', name:'Oblong Ayam', price:8.50},
+    {id:'m5', name:'Oblong Daging', price:9.00},
+    {id:'m6', name:'Oblong Kambing', price:10.50}
   ],
   orders: [],
   stockClosing: {}, 
@@ -160,14 +156,15 @@ let unsubscribeOrders = null;
 let cart = []; 
 let tab = 'order', selDay = null, armed = null;
 let orderCust = '', orderType = 'pickup';
-let customItem = null;
-let selectedCategory = 'all';
 let editingLiveOrder = null;
+
+// Wizard State for step-by-step order building
+let activeWizard = null;
 
 // Staff Meal Builder State
 let staffClaimState = {
   staffName: '',
-  burgerId: 'm1',
+  burgerId: 'sb_ayam',
   addons: { special: false, patty: false, cheese: false, pattaya: false },
   selected: { sayur: '', bawang: '', coleslaw: '', sosCili: '', sosBp: '', mayo: '' },
   customText: ''
@@ -184,19 +181,34 @@ const formatDMY = dStr => {
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
 
-// Burger keyword checkers
-function isDagingItem(name){ return /daging|beef|meat|kambing|lamb/i.test(name || ''); }
-function isAyamOrBenjoItem(name){ return /ayam|chicken|benjo|telur|egg/i.test(name || ''); }
+// Dynamic lookup of base price from Settings (S.menu)
+function getBaseMenuPrice(type, meat){
+  let searchName = '';
+  if(type === 'burger'){
+    searchName = meat === 'ayam' ? 'ayam' : 'daging';
+  } else if(type === 'oblong'){
+    if(meat === 'kambing') searchName = 'oblong kambing';
+    else if(meat === 'daging') searchName = 'oblong daging';
+    else searchName = 'oblong ayam';
+  } else if(type === 'benjo'){
+    searchName = 'benjo';
+  }
 
-// Menu categorization
-function getItemCategory(name){
-  if(/oblong/i.test(name)) return 'oblong';
-  if(/benjo|telur/i.test(name)) return 'benjo';
-  if(/fries|kentang|air|drink|milo|teh|kopi|nugget|sosej/i.test(name)) return 'sides';
-  return 'burger';
+  const found = S.menu.find(m => {
+    const n = m.name.toLowerCase();
+    if(type === 'burger') return n.includes('burger') && n.includes(searchName);
+    return n.includes(searchName);
+  });
+  if(found) return Number(found.price) || 0;
+
+  // Fallback defaults if name was changed in settings
+  if(type === 'burger') return 5.50;
+  if(type === 'oblong') return meat === 'kambing' ? 10.50 : (meat === 'daging' ? 9.00 : 8.50);
+  if(type === 'benjo') return 3.50;
+  return 5.50;
 }
 
-// Full Sales Breakdown Calculator
+// Calculation: Customer Sales vs Staff Claims
 const sum = l => {
   let custCash = 0, custQr = 0, bossClaim = 0, staffAddon = 0, itemsSold = 0;
   l.forEach(o => {
@@ -216,16 +228,7 @@ const sum = l => {
   const custSalesTotal = custCash + custQr;
   const grandTotal = custSalesTotal + bossClaim + staffAddon;
 
-  return {
-    custCash,
-    custQr,
-    custSalesTotal,
-    bossClaim,
-    staffAddon,
-    grandTotal,
-    n: itemsSold,
-    ordersCount: l.length
-  };
+  return { custCash, custQr, custSalesTotal, bossClaim, staffAddon, grandTotal, n: itemsSold, ordersCount: l.length };
 };
 
 function toast(m){
@@ -281,7 +284,7 @@ auth.onAuthStateChanged(user => {
           const exists = S.orders.some(o => o.id === orderData.id);
           if(!exists){
             S.orders.push(orderData);
-            toast(`🔔 Pesanan Baru: ${orderData.cust}!`);
+            toast(`🔔 New Order from ${orderData.cust}!`);
             save();
           }
         } else if(change.type === 'modified'){
@@ -322,131 +325,320 @@ function delBtn(k,id){
   return `<button class="ghost danger" data-act="del" data-k="${k}" data-id="${id}">${armed==k+id?'Tap again to confirm':'Delete'}</button>`;
 }
 
-// ----------------- CUSTOMIZER MODAL -----------------
-function openCustomizer(itemId, existingLineId = null){
-  const m = S.menu.find(x => x.id == itemId);
-  if(!m) return;
-
-  if(existingLineId){
-    const itemInCart = cart.find(c => c.lineId == existingLineId);
-    if(itemInCart) customItem = JSON.parse(JSON.stringify(itemInCart));
-  } else {
-    customItem = {
-      lineId: uid(),
-      itemId: m.id,
-      name: m.name,
-      basePrice: m.price,
-      unitPrice: m.price,
-      qty: 1,
+// ----------------- STEP-BY-STEP ORDER WIZARD -----------------
+function openWizard(category){
+  if(category === 'burger'){
+    activeWizard = {
+      type: 'burger',
+      meat: 'ayam', // 'ayam' or 'daging'
+      styles: { special: false, double: false, pattaya: false },
       cheese: false,
       selected: { sayur: '', bawang: '', coleslaw: '', sosCili: '', sosBp: '', mayo: '' },
       customText: ''
     };
+  } else if(category === 'oblong'){
+    activeWizard = {
+      type: 'oblong',
+      meat: 'daging', // 'daging', 'ayam', 'kambing'
+      cheese: false,
+      selected: { sayur: '', bawang: '', sosCili: '', sosBp: '', mayo: '' },
+      customText: ''
+    };
+  } else if(category === 'benjo'){
+    activeWizard = {
+      type: 'benjo',
+      extraEggs: 0,
+      cheese: false,
+      selected: { sayur: '', coleslaw: '', sosCili: '', sosBp: '', mayo: '' },
+      customText: ''
+    };
   }
-  renderCustomModal();
+  renderWizardModal();
 }
 
-function renderCustomModal(){
-  const modalBox = $('customModal');
-  if(!customItem){ modalBox.style.display = 'none'; modalBox.innerHTML = ''; return; }
-  
-  const unitPrice = customItem.basePrice + (customItem.cheese ? 2 : 0);
-  const name = customItem.name;
+function calcWizardPrice(){
+  if(!activeWizard) return 0;
+  let p = getBaseMenuPrice(activeWizard.type, activeWizard.meat);
 
-  const segments = [];
-  segments.push({ key: 'cheese', title: "🧀 Tambahan Cheese", special: 'cheese' });
-  segments.push({ key: 'sayur', title: "🥬 Sayur (Pilih 1 Sahaja)", options: ["No Vege", "More Vege"] });
-
-  if(isDagingItem(name)){
-    segments.push({ key: 'bawang', title: "🧅 Bawang (Burger Daging Sahaja - Pilih 1)", options: ["No Onion", "Less Onion", "More Onion"] });
+  if(activeWizard.type === 'burger'){
+    if(activeWizard.styles.special) p += 1.00;
+    if(activeWizard.styles.double) p += 3.00;
+    if(activeWizard.styles.pattaya) p += 2.50;
+    if(activeWizard.cheese) p += 2.00;
+  } else if(activeWizard.type === 'oblong'){
+    if(activeWizard.cheese) p += 2.00;
+  } else if(activeWizard.type === 'benjo'){
+    p += (activeWizard.extraEggs * 1.00);
+    if(activeWizard.cheese) p += 2.00;
   }
-  if(isAyamOrBenjoItem(name)){
-    segments.push({ key: 'coleslaw', title: "🥗 Coleslaw (Burger Ayam / Benjo - Pilih 1)", options: ["No Coleslaw", "Less Coleslaw", "More Coleslaw"] });
-  }
+  return p;
+}
 
-  segments.push({ key: 'sosCili', title: "🥫 Sos Cili (Pilih 1)", options: ["No Sos Cili", "Less Sos Cili", "More Sos Cili"] });
-  segments.push({ key: 'sosBp', title: "🥣 Sos Blackpepper (Pilih 1)", options: ["No Blackpepper Sauce", "Less Blackpepper Sauce", "More Blackpepper Sauce"] });
-  segments.push({ key: 'mayo', title: "🍶 Mayonis (Pilih 1)", options: ["No Mayo", "Less Mayo", "More Mayo"] });
+function renderWizardModal(){
+  const modalBox = $('wizardModal');
+  if(!activeWizard){ modalBox.style.display = 'none'; modalBox.innerHTML = ''; return; }
+
+  // Preserve scroll position so tapping remarks does NOT jump to top
+  const existingBody = modalBox.querySelector('.modal-body');
+  const savedScrollTop = existingBody ? existingBody.scrollTop : 0;
+
+  const curPrice = calcWizardPrice();
+  let title = "Customize Item";
+  let bodyHtml = "";
+
+  if(activeWizard.type === 'burger'){
+    title = "🍔 Burger Wizard";
+    const isDaging = activeWizard.meat === 'daging';
+    const isNormal = !activeWizard.styles.special && !activeWizard.styles.double && !activeWizard.styles.pattaya;
+
+    bodyHtml = `
+      <div class="zus-section">
+        <div class="zus-section-title">Step 1: Choose Meat</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${activeWizard.meat==='ayam'?'active':''}" data-act="wz_meat" data-val="ayam">🍗 Chicken</button>
+          <button type="button" class="zus-btn ${activeWizard.meat==='daging'?'active':''}" data-act="wz_meat" data-val="daging">🥩 Beef</button>
+        </div>
+      </div>
+
+      <div class="zus-section">
+        <div class="zus-section-title">Step 2: Choose Style (Stackable)</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${isNormal?'active':''}" data-act="wz_style_normal">Normal (Standard)</button>
+          <button type="button" class="zus-btn addon ${activeWizard.styles.special?'active':''}" data-act="wz_style" data-val="special">Special (+RM 1.00)</button>
+          <button type="button" class="zus-btn addon ${activeWizard.styles.double?'active':''}" data-act="wz_style" data-val="double">Double (+RM 3.00)</button>
+          <button type="button" class="zus-btn addon ${activeWizard.styles.pattaya?'active':''}" data-act="wz_style" data-val="pattaya">Pattaya (+RM 2.50)</button>
+        </div>
+      </div>
+
+      <div class="zus-section">
+        <div class="zus-section-title">Step 3: Add-on Cheese</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn addon ${activeWizard.cheese?'active':''}" data-act="wz_cheese">🧀 Cheese (+RM 2.00)</button>
+        </div>
+      </div>
+
+      <div class="zus-section">
+        <div class="zus-section-title">Special Remarks</div>
+        
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:6px">Vegetables</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${activeWizard.selected.sayur==='No Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="No Vege">No Vege</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sayur==='More Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="More Vege">More Vege</button>
+        </div>
+
+        ${isDaging ? `
+          <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Onion (Beef Only)</div>
+          <div class="zus-options">
+            <button type="button" class="zus-btn ${activeWizard.selected.bawang==='No Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="No Onion">No Onion</button>
+            <button type="button" class="zus-btn ${activeWizard.selected.bawang==='Less Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="Less Onion">Less Onion</button>
+            <button type="button" class="zus-btn ${activeWizard.selected.bawang==='More Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="More Onion">More Onion</button>
+          </div>
+        ` : `
+          <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Coleslaw (Chicken Only)</div>
+          <div class="zus-options">
+            <button type="button" class="zus-btn ${activeWizard.selected.coleslaw==='No Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="No Coleslaw">No Coleslaw</button>
+            <button type="button" class="zus-btn ${activeWizard.selected.coleslaw==='Less Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="Less Coleslaw">Less Coleslaw</button>
+            <button type="button" class="zus-btn ${activeWizard.selected.coleslaw==='More Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="More Coleslaw">More Coleslaw</button>
+          </div>
+        `}
+
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Chilli Sauce</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='No Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="No Sos Cili">No Chilli</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='Less Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="Less Sos Cili">Less Chilli</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='More Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="More Sos Cili">More Chilli</button>
+        </div>
+
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Blackpepper Sauce</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='No Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="No Blackpepper Sauce">No BP</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='Less Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="Less Blackpepper Sauce">Less BP</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='More Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="More Blackpepper Sauce">More BP</button>
+        </div>
+
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Mayonnaise</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='No Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="No Mayo">No Mayo</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='Less Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="Less Mayo">Less Mayo</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='More Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="More Mayo">More Mayo</button>
+        </div>
+
+        <input type="text" id="wzCustomText" placeholder="Other notes (e.g. Crispy / Sauce separate)" value="${esc(activeWizard.customText||'')}" style="width:100%;margin-top:10px">
+      </div>
+    `;
+  } else if(activeWizard.type === 'oblong'){
+    title = "🥖 Oblong Wizard";
+    bodyHtml = `
+      <div class="zus-section">
+        <div class="zus-section-title">Step 1: Choose Meat</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${activeWizard.meat==='daging'?'active':''}" data-act="wz_meat" data-val="daging">🥩 Beef</button>
+          <button type="button" class="zus-btn ${activeWizard.meat==='ayam'?'active':''}" data-act="wz_meat" data-val="ayam">🍗 Chicken</button>
+          <button type="button" class="zus-btn ${activeWizard.meat==='kambing'?'active':''}" data-act="wz_meat" data-val="kambing">🐐 Lamb</button>
+        </div>
+      </div>
+
+      <div class="zus-section">
+        <div class="zus-section-title">Step 2: Add-on Cheese</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn addon ${activeWizard.cheese?'active':''}" data-act="wz_cheese">🧀 Cheese (+RM 2.00)</button>
+        </div>
+      </div>
+
+      <div class="zus-section">
+        <div class="zus-section-title">Special Remarks</div>
+        
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:6px">Vegetables</div>
+        <div class="zus-options" style="margin-bottom:8px">
+          <button type="button" class="zus-btn ${activeWizard.selected.sayur==='No Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="No Vege">No Vege</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sayur==='More Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="More Vege">More Vege</button>
+        </div>
+
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Onion</div>
+        <div class="zus-options" style="margin-bottom:8px">
+          <button type="button" class="zus-btn ${activeWizard.selected.bawang==='No Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="No Onion">No Onion</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.bawang==='Less Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="Less Onion">Less Onion</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.bawang==='More Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="More Onion">More Onion</button>
+        </div>
+
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Chilli Sauce</div>
+        <div class="zus-options" style="margin-bottom:8px">
+          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='No Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="No Sos Cili">No Chilli</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='Less Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="Less Sos Cili">Less Chilli</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='More Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="More Sos Cili">More Chilli</button>
+        </div>
+
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Blackpepper Sauce</div>
+        <div class="zus-options" style="margin-bottom:8px">
+          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='No Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="No Blackpepper Sauce">No BP</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='Less Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="Less Blackpepper Sauce">Less BP</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='More Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="More Blackpepper Sauce">More BP</button>
+        </div>
+
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Mayonnaise</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='No Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="No Mayo">No Mayo</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='Less Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="Less Mayo">Less Mayo</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='More Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="More Mayo">More Mayo</button>
+        </div>
+
+        <input type="text" id="wzCustomText" placeholder="Other notes" value="${esc(activeWizard.customText||'')}" style="width:100%;margin-top:10px">
+      </div>
+    `;
+  } else if(activeWizard.type === 'benjo'){
+    title = "🍳 Benjo Wizard";
+    bodyHtml = `
+      <div class="zus-section">
+        <div class="zus-section-title">Step 1: Eggs</div>
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:12px;margin:0">
+          <div>
+            <b>Benjo (Standard)</b>
+            <div class="mu">Includes 1 egg</div>
+          </div>
+          <div class="q">
+            <span style="font-size:13px;font-weight:700">Add Egg (+RM1):</span>
+            <button type="button" class="sm" data-act="wz_egg_dec">−</button>
+            <b style="min-width:24px;text-align:center">${activeWizard.extraEggs}</b>
+            <button type="button" class="sm" data-act="wz_egg_inc">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="zus-section" style="margin-top:14px">
+        <div class="zus-section-title">Step 2: Add-on Cheese</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn addon ${activeWizard.cheese?'active':''}" data-act="wz_cheese">🧀 Cheese (+RM 2.00)</button>
+        </div>
+      </div>
+
+      <div class="zus-section">
+        <div class="zus-section-title">Special Remarks</div>
+        
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:6px">Vegetables</div>
+        <div class="zus-options" style="margin-bottom:8px">
+          <button type="button" class="zus-btn ${activeWizard.selected.sayur==='No Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="No Vege">No Vege</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sayur==='More Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="More Vege">More Vege</button>
+        </div>
+
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Coleslaw</div>
+        <div class="zus-options" style="margin-bottom:8px">
+          <button type="button" class="zus-btn ${activeWizard.selected.coleslaw==='No Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="No Coleslaw">No Coleslaw</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.coleslaw==='Less Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="Less Coleslaw">Less Coleslaw</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.coleslaw==='More Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="More Coleslaw">More Coleslaw</button>
+        </div>
+
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Chilli Sauce</div>
+        <div class="zus-options" style="margin-bottom:8px">
+          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='No Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="No Sos Cili">No Chilli</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='Less Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="Less Sos Cili">Less Chilli</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='More Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="More Sos Cili">More Chilli</button>
+        </div>
+
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Blackpepper Sauce</div>
+        <div class="zus-options" style="margin-bottom:8px">
+          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='No Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="No Blackpepper Sauce">No BP</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='Less Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="Less Blackpepper Sauce">Less BP</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='More Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="More Blackpepper Sauce">More BP</button>
+        </div>
+
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Mayonnaise</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='No Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="No Mayo">No Mayo</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='Less Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="Less Mayo">Less Mayo</button>
+          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='More Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="More Mayo">More Mayo</button>
+        </div>
+
+        <input type="text" id="wzCustomText" placeholder="Other notes" value="${esc(activeWizard.customText||'')}" style="width:100%;margin-top:10px">
+      </div>
+    `;
+  }
 
   modalBox.innerHTML = `
-  <div class="modal-overlay" id="staffModalOverlay">
-    <div class="modal-sheet" id="staffModalSheet">
+  <div class="modal-overlay" id="wizardOverlay">
+    <div class="modal-sheet" id="wizardSheet">
       <div class="modal-header">
         <div>
-          <b style="font-size:17px">${esc(customItem.name)}</b>
-          <div class="mu" style="font-size:12px">Pilihan &amp; Remarks (1 Pilihan Setiap Bahagian)</div>
+          <b style="font-size:17px">${title}</b>
+          <div class="mu" style="font-size:12px">Choose your options &amp; remarks</div>
         </div>
-        <button type="button" class="ghost" data-act="closemodal" style="padding:6px 12px;font-size:18px;font-weight:bold">✕</button>
+        <button type="button" class="ghost" data-act="close_wizard" style="padding:6px 12px;font-size:18px;font-weight:bold">✕</button>
       </div>
 
       <div class="modal-body">
-        ${segments.map(seg => {
-          if(seg.special === 'cheese'){
-            return `
-            <div class="zus-section">
-              <div class="zus-section-title">${seg.title}</div>
-              <div class="zus-options">
-                <button type="button" class="zus-btn addon ${customItem.cheese ? 'active' : ''}" data-act="zus_cheese">
-                  🧀 Cheese (+RM 2.00)
-                </button>
-              </div>
-            </div>`;
-          }
-          const curVal = customItem.selected[seg.key] || '';
-          return `
-          <div class="zus-section">
-            <div class="zus-section-title">${seg.title}</div>
-            <div class="zus-options">
-              ${seg.options.map(opt => {
-                const isAct = (curVal === opt);
-                return `
-                <button type="button" class="zus-btn ${isAct ? 'active' : ''}" data-act="zus_opt" data-sec="${seg.key}" data-val="${esc(opt)}">
-                  ${esc(opt)}
-                </button>`;
-              }).join('')}
-            </div>
-          </div>`;
-        }).join('')}
-
-        <div class="zus-section">
-          <div class="zus-section-title">✏️ Remarks Khas / Catatan Tambahan</div>
-          <input type="text" id="zusCustomText" placeholder="e.g. Masak garing / Sos asing" value="${esc(customItem.customText||'')}">
-        </div>
+        ${bodyHtml}
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="big" style="background:var(--ac);width:100%" data-act="zus_confirm">
-          Sahkan Item • ${money(unitPrice)}
+        <button type="button" class="big" style="background:var(--ac);width:100%" data-act="confirm_wizard">
+          Add to Order • ${money(curPrice)}
         </button>
       </div>
     </div>
   </div>`;
   modalBox.style.display = 'block';
 
-  const txt = $('zusCustomText');
+  // Restore exact scroll position
+  const newBody = modalBox.querySelector('.modal-body');
+  if(newBody && savedScrollTop > 0){
+    newBody.scrollTop = savedScrollTop;
+  }
+
+  const txt = $('wzCustomText');
   if(txt){
     txt.addEventListener('keydown', e => { if(e.key === 'Enter') e.preventDefault(); });
-    txt.addEventListener('input', e => { if(customItem) customItem.customText = e.target.value; });
+    txt.addEventListener('input', e => { if(activeWizard) activeWizard.customText = e.target.value; });
   }
 }
 
 // ----------------- 1. CASHIER ORDER VIEW -----------------
 function vOrder(){
-  const m = S.menu;
   let total = 0;
-
-  // Filter menu items by category
-  const filteredMenu = m.filter(item => {
-    if(selectedCategory === 'all') return true;
-    return getItemCategory(item.name) === selectedCategory;
-  });
 
   const lines = cart.map(line => {
     const lineTotal = line.unitPrice * line.qty;
     total += lineTotal;
     
     const remarksList = [];
-    if(line.cheese) remarksList.push('🧀 Cheese (+RM2)');
     if(line.notes && line.notes.length) remarksList.push(...line.notes);
     if(line.customText) remarksList.push(line.customText);
 
@@ -462,7 +654,6 @@ function vOrder(){
           <button type="button" class="sm" data-act="cart_dec" data-id="${line.lineId}">−</button>
           <b style="min-width:24px;text-align:center">${line.qty}</b>
           <button type="button" class="sm" data-act="cart_inc" data-id="${line.lineId}">+</button>
-          <button type="button" class="ghost" style="padding:6px 10px;font-size:12px" data-act="editcart" data-id="${line.lineId}">✏️</button>
           <button type="button" class="ghost danger" style="padding:6px 10px;font-size:12px" data-act="delcart" data-id="${line.lineId}">✕</button>
         </div>
       </div>
@@ -473,35 +664,34 @@ function vOrder(){
   }).join('');
 
   return `
-  <!-- Category Selector -->
-  <div class="cat-bar">
-    <button class="cat-btn ${selectedCategory=='all'?'active':''}" data-act="setcat" data-cat="all">Semua</button>
-    <button class="cat-btn ${selectedCategory=='burger'?'active':''}" data-act="setcat" data-cat="burger">🍔 Burgers</button>
-    <button class="cat-btn ${selectedCategory=='oblong'?'active':''}" data-act="setcat" data-cat="oblong">🥖 Oblong</button>
-    <button class="cat-btn ${selectedCategory=='benjo'?'active':''}" data-act="setcat" data-cat="benjo">🍳 Benjo</button>
-    <button class="cat-btn ${selectedCategory=='sides'?'active':''}" data-act="setcat" data-cat="sides">🍟 Sides &amp; Drinks</button>
-  </div>
-
-  <h2>Menu Items</h2>
-  <div class="grid">
-    ${filteredMenu.map(x => `
-      <div class="item" style="cursor:pointer" data-act="openmenu" data-id="${x.id}">
-        <span class="quick-add-btn" data-act="quickadd" data-id="${x.id}" title="Quick Add">+</span>
-        <b>${esc(x.name)}</b>
-        <span>${money(x.price)}</span>
-      </div>
-    `).join('') || '<p class="mu">Tiada item dalam kategori ini.</p>'}
+  <h2>Select Item to Order</h2>
+  <div class="main-menu-grid">
+    <div class="menu-hero-btn" data-act="start_wizard" data-val="burger">
+      <span class="icon">🍔</span>
+      <b>Burger</b>
+      <span class="mu" style="font-size:12px">Chicken / Beef</span>
+    </div>
+    <div class="menu-hero-btn" data-act="start_wizard" data-val="oblong">
+      <span class="icon">🥖</span>
+      <b>Oblong</b>
+      <span class="mu" style="font-size:12px">Beef / Chicken / Lamb</span>
+    </div>
+    <div class="menu-hero-btn" data-act="start_wizard" data-val="benjo">
+      <span class="icon">🍳</span>
+      <b>Benjo</b>
+      <span class="mu" style="font-size:12px">Egg Burger</span>
+    </div>
   </div>
 
   <h2>Current Order</h2>
   <div class="card">
-    <input id="custNameInput" placeholder="Nama Pelanggan (e.g. Azman / Meja 3)" value="${esc(orderCust)}" style="width:100%" data-ch="cust">
+    <input id="custNameInput" placeholder="Customer Name / Table #" value="${esc(orderCust)}" style="width:100%" data-ch="cust">
     <div class="type-toggle">
       <button class="type-btn ${orderType=='pickup'?'active':''}" data-act="settype" data-type="pickup">🛍️ Walk-in Pickup</button>
       <button class="type-btn ${orderType=='delivery'?'active':''}" data-act="settype" data-type="delivery">🛵 Delivery</button>
     </div>
     
-    <div>${lines || '<p class="mu" style="margin:12px 0">Tekan item di atas untuk mula pesanan.</p>'}</div>
+    <div>${lines || '<p class="mu" style="margin:12px 0">Tap Burger, Oblong, or Benjo above to begin.</p>'}</div>
     
     <div class="row" style="margin-top:12px;padding-top:10px;border-top:2px dashed var(--bd)">
       <span>Total</span>
@@ -516,7 +706,7 @@ function vOrder(){
   </div>`;
 }
 
-// ----------------- 2. LIVE KITCHEN (WITH EDIT ORDER & DELIVERY TAG FIX) -----------------
+// ----------------- 2. LIVE KITCHEN -----------------
 function vLive(){
   const todayKey = dkey(Date.now());
   const activeOrders = S.orders.filter(o => dkey(o.t) == todayKey && o.status != 'completed').sort((a,b) => a.t - b.t);
@@ -525,7 +715,7 @@ function vLive(){
     return `<h2>Live Kitchen &amp; Queue</h2>
     <div class="card" style="text-align:center;padding:32px">
       <div style="font-size:36px">✨</div>
-      <p class="mu" style="margin:8px 0 0">Semua pesanan selesai! Dapur lapang.</p>
+      <p class="mu" style="margin:8px 0 0">All orders completed! Kitchen is clear.</p>
     </div>`;
   }
 
@@ -544,7 +734,7 @@ function vLive(){
     } else if(isDelivery){
       typeTag = `<span class="tag tag-delivery">🛵 Delivery</span>`;
     } else if(isOnline){
-      typeTag = `<span class="tag tag-delivery">🌐 Online (Bilik)</span>`;
+      typeTag = `<span class="tag tag-delivery">🌐 Online</span>`;
     }
 
     return `
@@ -577,13 +767,13 @@ function vLive(){
         <button class="ghost" style="padding:8px 12px;font-size:13px" data-act="open_edit_live" data-id="${o.id}">✏️ Edit Order</button>
         ${delBtn('order', o.id)}
         ${o.status == 'cooking' ? `<button class="action-btn" style="background:var(--ok)" data-act="setstatus" data-id="${o.id}" data-st="ready">🍳 Done Cooking</button>` : ''}
-        ${o.status == 'ready' ? `<button class="action-btn" style="background:var(--blue)" data-act="setstatus" data-id="${o.id}" data-st="completed">✅ Collected</button>` : ''}
+        ${o.status == 'ready' ? `<button class="action-btn" style="background:var(--blue)" data-act="setstatus" data-id="${o.id}" data-st="completed">✅ Mark Collected</button>` : ''}
       </div>
     </div>`;
   }).join('')}`;
 }
 
-// ----------------- LIVE ORDER EDIT MODAL -----------------
+// ----------------- EDIT LIVE MODAL -----------------
 function renderEditLiveModal(){
   const modal = $('editLiveModal');
   if(!editingLiveOrder){ modal.style.display = 'none'; modal.innerHTML = ''; return; }
@@ -595,22 +785,22 @@ function renderEditLiveModal(){
       <div class="modal-header">
         <div>
           <b>Edit Order #${o.id.slice(-4)}</b>
-          <div class="mu" style="font-size:12px">Kemaskini pesanan sedang berjalan</div>
+          <div class="mu" style="font-size:12px">Update order in real time</div>
         </div>
         <button type="button" class="ghost" data-act="close_edit_live">✕</button>
       </div>
 
       <div class="modal-body">
-        <label class="mu" style="font-size:12px">Nama Pelanggan:</label>
+        <label class="mu" style="font-size:12px">Customer Name:</label>
         <input id="editLiveCust" value="${esc(o.cust||'')}" style="margin-bottom:10px">
 
-        <label class="mu" style="font-size:12px">Jenis Pesanan:</label>
+        <label class="mu" style="font-size:12px">Order Type:</label>
         <div class="type-toggle" style="margin-bottom:12px">
           <button type="button" class="type-btn ${o.type=='pickup'?'active':''}" data-act="set_edittype" data-val="pickup">🛍️ Pickup</button>
           <button type="button" class="type-btn ${o.type=='delivery'?'active':''}" data-act="set_edittype" data-val="delivery">🛵 Delivery</button>
         </div>
 
-        <label class="mu" style="font-size:12px">Senarai Item:</label>
+        <label class="mu" style="font-size:12px">Order Items:</label>
         ${(o.items||[]).map((it, idx) => `
           <div style="background:var(--bg);padding:8px;border-radius:8px;margin-bottom:6px">
             <div class="row">
@@ -624,12 +814,12 @@ function renderEditLiveModal(){
           </div>
         `).join('')}
 
-        <button type="button" class="ghost" style="width:100%;margin-top:6px" data-act="edit_add_item">+ Tambah Burger / Item Lain</button>
+        <button type="button" class="ghost" style="width:100%;margin-top:6px" data-act="edit_add_item">+ Add Item</button>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="big" style="background:var(--ok);width:100%" data-act="save_edit_live">
-          💾 Simpan Kemaskini
+          💾 Save Changes
         </button>
       </div>
     </div>
@@ -637,17 +827,17 @@ function renderEditLiveModal(){
   modal.style.display = 'block';
 }
 
-// ----------------- 3. DEDICATED STAFF MEAL CLAIM SECTION -----------------
+// ----------------- 3. STAFF MEAL CLAIM SECTION -----------------
 function vStaffClaim(){
+  // Exact prices requested: Ayam 5.50, Daging 5.50, Benjo 3.50
   const baseItems = [
-    { id: 'sb_ayam', name: 'Burger Ayam', basePrice: 6.00 },
-    { id: 'sb_daging', name: 'Burger Daging', basePrice: 7.00 },
-    { id: 'sb_benjo', name: 'Benjo', basePrice: 4.00 }
+    { id: 'sb_ayam', name: 'Burger Ayam', basePrice: 5.50 },
+    { id: 'sb_daging', name: 'Burger Daging', basePrice: 5.50 },
+    { id: 'sb_benjo', name: 'Benjo', basePrice: 3.50 }
   ];
 
   const curBase = baseItems.find(b => b.id === staffClaimState.burgerId) || baseItems[0];
   
-  // Calculate add-on cost
   let staffPay = 0;
   if(staffClaimState.addons.special) staffPay += 1.00;
   if(staffClaimState.addons.patty) staffPay += 2.00;
@@ -661,28 +851,28 @@ function vStaffClaim(){
   <h2>🎁 Staff Meal Claim</h2>
   <div class="card" style="border:2px solid var(--claim)">
     <div style="background:rgba(121,80,242,0.08);padding:10px 12px;border-radius:10px;margin-bottom:12px">
-      <b style="color:var(--claim)">Peraturan Makan Staf:</b>
+      <b style="color:var(--claim)">Staff Meal Policy:</b>
       <p style="margin:4px 0 0;font-size:13px;color:var(--tx)">
-        • <b>Burger Asas</b> (Ayam, Daging, Benjo) ditanggung oleh Boss.<br>
-        • <b>Add-ons</b> (Special +RM1, Extra Patty +RM2, Cheese +RM2, Pattaya +RM2.50) dibayar sendiri oleh staf.
+        • <b>Base Burger</b> (Ayam RM5.50, Daging RM5.50, Benjo RM3.50) is covered by the Owner.<br>
+        • <b>Add-ons</b> (Special +RM1, Extra Patty +RM2, Cheese +RM2, Pattaya +RM2.50) are paid by staff.
       </p>
     </div>
 
-    <label style="font-weight:700">Nama Staf (Wajib):</label>
-    <input id="staffNameInput" placeholder="Masukkan nama anda (e.g. Azman / Din)" value="${esc(staffClaimState.staffName)}" style="width:100%;margin:6px 0 14px">
+    <label style="font-weight:700">Staff Name (Required):</label>
+    <input id="staffNameInput" placeholder="Enter your name (e.g. Azman / Din)" value="${esc(staffClaimState.staffName)}" style="width:100%;margin:6px 0 14px">
 
-    <label style="font-weight:700">Pilih Burger Asas (Makan Staf):</label>
-    <div class="grid" style="margin:6px 0 14px">
+    <label style="font-weight:700">Select Base Burger:</label>
+    <div class="grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:6px 0 14px">
       ${baseItems.map(b => `
         <button type="button" class="zus-btn ${staffClaimState.burgerId===b.id?'active':''}" data-act="sc_base" data-id="${b.id}" style="padding:14px 8px;font-size:14px">
           <b>${b.name}</b><br>
-          <span style="font-size:12px;color:var(--mu)">Boss cover: ${money(b.basePrice)}</span>
+          <span style="font-size:12px;color:var(--mu)">Owner: ${money(b.basePrice)}</span>
         </button>
       `).join('')}
     </div>
 
-    <label style="font-weight:700">Add-ons (Bayar Sendiri):</label>
-    <div class="grid" style="margin:6px 0 14px">
+    <label style="font-weight:700">Add-ons (Staff Pays Out of Pocket):</label>
+    <div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px">
       <button type="button" class="zus-btn addon ${staffClaimState.addons.special?'active':''}" data-act="sc_addon" data-ad="special">
         Special (+RM 1.00)
       </button>
@@ -697,57 +887,57 @@ function vStaffClaim(){
       </button>
     </div>
 
-    <label style="font-weight:700">Pilihan Sos &amp; Sayur (Percuma):</label>
+    <label style="font-weight:700">Sauces &amp; Vegetables (Free Remarks):</label>
     <div style="margin-top:8px">
-      <div class="zus-section-title">Sayur (Pilih 1)</div>
+      <div class="zus-section-title">Vegetables</div>
       <div class="zus-options" style="margin-bottom:8px">
-        <button type="button" class="zus-btn ${staffClaimState.selected.sayur==='No Vege'?'active':''}" data-act="sc_opt" data-sec="sayur" data-val="No Vege">Taknak Sayur</button>
-        <button type="button" class="zus-btn ${staffClaimState.selected.sayur==='More Vege'?'active':''}" data-act="sc_opt" data-sec="sayur" data-val="More Vege">Lebih Sayur</button>
+        <button type="button" class="zus-btn ${staffClaimState.selected.sayur==='No Vege'?'active':''}" data-act="sc_opt" data-sec="sayur" data-val="No Vege">No Vege</button>
+        <button type="button" class="zus-btn ${staffClaimState.selected.sayur==='More Vege'?'active':''}" data-act="sc_opt" data-sec="sayur" data-val="More Vege">More Vege</button>
       </div>
 
       ${curBase.id === 'sb_daging' ? `
-        <div class="zus-section-title">Bawang (Burger Daging)</div>
+        <div class="zus-section-title">Onion (Beef)</div>
         <div class="zus-options" style="margin-bottom:8px">
-          <button type="button" class="zus-btn ${staffClaimState.selected.bawang==='No Onion'?'active':''}" data-act="sc_opt" data-sec="bawang" data-val="No Onion">Taknak Bawang</button>
-          <button type="button" class="zus-btn ${staffClaimState.selected.bawang==='Less Onion'?'active':''}" data-act="sc_opt" data-sec="bawang" data-val="Less Onion">Kurang Bawang</button>
-          <button type="button" class="zus-btn ${staffClaimState.selected.bawang==='More Onion'?'active':''}" data-act="sc_opt" data-sec="bawang" data-val="More Onion">Lebih Bawang</button>
+          <button type="button" class="zus-btn ${staffClaimState.selected.bawang==='No Onion'?'active':''}" data-act="sc_opt" data-sec="bawang" data-val="No Onion">No Onion</button>
+          <button type="button" class="zus-btn ${staffClaimState.selected.bawang==='Less Onion'?'active':''}" data-act="sc_opt" data-sec="bawang" data-val="Less Onion">Less Onion</button>
+          <button type="button" class="zus-btn ${staffClaimState.selected.bawang==='More Onion'?'active':''}" data-act="sc_opt" data-sec="bawang" data-val="More Onion">More Onion</button>
         </div>
       ` : ''}
 
       ${curBase.id === 'sb_ayam' || curBase.id === 'sb_benjo' ? `
-        <div class="zus-section-title">Coleslaw (Ayam/Benjo)</div>
+        <div class="zus-section-title">Coleslaw (Chicken / Benjo)</div>
         <div class="zus-options" style="margin-bottom:8px">
-          <button type="button" class="zus-btn ${staffClaimState.selected.coleslaw==='No Coleslaw'?'active':''}" data-act="sc_opt" data-sec="coleslaw" data-val="No Coleslaw">Taknak Coleslaw</button>
-          <button type="button" class="zus-btn ${staffClaimState.selected.coleslaw==='Less Coleslaw'?'active':''}" data-act="sc_opt" data-sec="coleslaw" data-val="Less Coleslaw">Kurang Coleslaw</button>
-          <button type="button" class="zus-btn ${staffClaimState.selected.coleslaw==='More Coleslaw'?'active':''}" data-act="sc_opt" data-sec="coleslaw" data-val="More Coleslaw">Lebih Coleslaw</button>
+          <button type="button" class="zus-btn ${staffClaimState.selected.coleslaw==='No Coleslaw'?'active':''}" data-act="sc_opt" data-sec="coleslaw" data-val="No Coleslaw">No Coleslaw</button>
+          <button type="button" class="zus-btn ${staffClaimState.selected.coleslaw==='Less Coleslaw'?'active':''}" data-act="sc_opt" data-sec="coleslaw" data-val="Less Coleslaw">Less Coleslaw</button>
+          <button type="button" class="zus-btn ${staffClaimState.selected.coleslaw==='More Coleslaw'?'active':''}" data-act="sc_opt" data-sec="coleslaw" data-val="More Coleslaw">More Coleslaw</button>
         </div>
       ` : ''}
 
-      <div class="zus-section-title">Sos Cili &amp; Blackpepper &amp; Mayo</div>
+      <div class="zus-section-title">Sauces</div>
       <div class="zus-options" style="margin-bottom:8px">
-        <button type="button" class="zus-btn ${staffClaimState.selected.sosCili==='No Sos Cili'?'active':''}" data-act="sc_opt" data-sec="sosCili" data-val="No Sos Cili">No Cili</button>
+        <button type="button" class="zus-btn ${staffClaimState.selected.sosCili==='No Sos Cili'?'active':''}" data-act="sc_opt" data-sec="sosCili" data-val="No Sos Cili">No Chilli</button>
         <button type="button" class="zus-btn ${staffClaimState.selected.sosBp==='No Blackpepper Sauce'?'active':''}" data-act="sc_opt" data-sec="sosBp" data-val="No Blackpepper Sauce">No BP</button>
         <button type="button" class="zus-btn ${staffClaimState.selected.mayo==='No Mayo'?'active':''}" data-act="sc_opt" data-sec="mayo" data-val="No Mayo">No Mayo</button>
       </div>
 
-      <input id="scCustomText" placeholder="Catatan lain (e.g. masak garing)" value="${esc(staffClaimState.customText||'')}" style="width:100%;margin-top:6px">
+      <input id="scCustomText" placeholder="Other notes" value="${esc(staffClaimState.customText||'')}" style="width:100%;margin-top:6px">
     </div>
 
     <!-- Pricing Summary -->
     <div style="background:var(--bg);padding:12px;border-radius:12px;margin:16px 0">
-      <div class="row"><span>Burger Ditanggung Boss:</span><b>${money(bossPays)}</b></div>
+      <div class="row"><span>Covered by Owner:</span><b>${money(bossPays)}</b></div>
       <div class="row" style="font-size:17px;color:${staffPay>0?'#d9480f':'var(--ok)'}">
-        <span><b>Perlu Dibayar Oleh Staf:</b></span>
-        <b>${money(staffPay)} ${staffPay===0?'(PERCUMA)':''}</b>
+        <span><b>Staff Must Pay:</b></span>
+        <b>${money(staffPay)} ${staffPay===0?'(FREE)':''}</b>
       </div>
       <div class="row" style="font-size:12px;color:var(--mu);padding-top:4px">
-        <span>Nilai Penuh Burger (Termasuk dalam Jualan):</span>
+        <span>Full Retail Value:</span>
         <span>${money(fullRetailPrice)}</span>
       </div>
     </div>
 
     <button type="button" class="big" style="background:var(--claim);width:100%" data-act="submit_staff_claim">
-      🚀 Hantar Staff Meal (Staf Bayar: ${money(staffPay)})
+      🚀 Submit Staff Meal (Staff Pays: ${money(staffPay)})
     </button>
   </div>`;
 }
@@ -764,19 +954,19 @@ function vDay(k){
   return `
   <div class="stats">
     <div>
-      <span class="mu" style="font-size:12px">💵 Jualan Customer</span>
+      <span class="mu" style="font-size:12px">💵 Customer Sales</span>
       <b>${money(s.custSalesTotal)}</b>
       <div class="mu" style="font-size:11px">Cash: ${money(s.custCash)} | QR: ${money(s.custQr)}</div>
     </div>
     <div style="background:rgba(121,80,242,0.08);border-color:var(--claim)">
-      <span style="font-size:12px;color:var(--claim);font-weight:700">🎁 Tuntutan Makan Staf</span>
+      <span style="font-size:12px;color:var(--claim);font-weight:700">🎁 Staff Meal Claims</span>
       <b style="color:var(--claim)">${money(s.bossClaim)}</b>
-      <div style="font-size:11px;color:var(--claim)">Ditanggung Boss (${claimOrders.length} burger)</div>
+      <div style="font-size:11px;color:var(--claim)">Owner Covered (${claimOrders.length} burgers)</div>
     </div>
     <div style="background:rgba(32,201,151,0.08);border-color:var(--ok)">
-      <span class="mu" style="font-size:12px">⭐ Grand Total Jualan</span>
+      <span class="mu" style="font-size:12px">⭐ Grand Total Sales</span>
       <b style="color:var(--ok)">${money(s.grandTotal)}</b>
-      <div class="mu" style="font-size:11px">Total ${s.n} pcs terjual</div>
+      <div class="mu" style="font-size:11px">Total ${s.n} items sold</div>
     </div>
   </div>
   
@@ -785,25 +975,26 @@ function vDay(k){
     ${Object.keys(c).sort((a,b)=>c[b]-c[a]).map(n => `<div class="row"><span>${esc(n)}</span><b>${c[n]} sold</b></div>`).join('') || '<span class="mu">Nothing sold yet.</span>'}
   </div>
 
-  <h3>🎁 Sejarah Makan Staf Hari Ini (${claimOrders.length})</h3>
+  <h3>🎁 Staff Claims Today (${claimOrders.length})</h3>
   <div class="card">
     ${claimOrders.map(o => `
-      <div class="row" style="padding:6px 0">
-        <div>
+      <div class="row" style="padding:8px 0">
+        <div style="flex:1">
           <b>${esc(o.cust || 'Staff Meal')}</b>
           <div class="mu" style="font-size:12px">
             ${new Date(o.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} • ${(o.items||[]).map(i => `${i.q||1}× ${esc(i.n)} ${i.note ? `(${esc(i.note)})` : ''}`).join(', ')}
           </div>
+          <div style="font-size:12px;margin-top:2px">
+            <span style="color:var(--claim);font-weight:700">Owner: ${money(o.basicPrice || o.total)}</span>
+            ${o.staffPay > 0 ? ` • <span style="color:#d9480f">Staff Paid: ${money(o.staffPay)}</span>` : ''}
+          </div>
         </div>
-        <div style="text-align:right">
-          <b style="color:var(--claim)">Boss: ${money(o.basicPrice || o.total)}</b>
-          ${o.staffPay > 0 ? `<div style="font-size:11px;color:#d9480f">Staf Bayar: ${money(o.staffPay)}</div>` : ''}
-        </div>
+        <div>${delBtn('order', o.id)}</div>
       </div>
-    `).join('') || '<span class="mu">Tiada tuntutan makan staf hari ini.</span>'}
+    `).join('') || '<span class="mu">No staff meal claims today.</span>'}
   </div>
   
-  <h3>Semua Pesanan Hari Ini (${l.length})</h3>
+  <h3>All Orders Today (${l.length})</h3>
   ${l.map(o => `
     <div class="card">
       <div class="row">
@@ -827,7 +1018,7 @@ function vDay(k){
 
 function vToday(){ const k = dkey(Date.now()); return `<h2>Today <span class="mu">${k}</span></h2>` + vDay(k); }
 
-// ----------------- 5. HISTORY (SEPARATED SALES METRICS) -----------------
+// ----------------- 5. HISTORY -----------------
 function vHist(){
   if(selDay) return `<button class="ghost" data-act="back" style="margin-top:12px">← Back to history</button><h2>${selDay}</h2>` + vDay(selDay);
   const months = {}; S.orders.forEach(o => { const d = dkey(o.t); (months[d.slice(0,7)] = months[d.slice(0,7)] || {})[d] = 1; });
@@ -839,31 +1030,31 @@ function vHist(){
     const ys = sum(S.orders.filter(o => dkey(o.t).slice(0,4) == y));
     h += `
     <div class="card" style="border:2px solid var(--bd)">
-      <b style="font-size:18px">Tahun ${y}</b>
+      <b style="font-size:18px">Year ${y}</b>
       <div class="row" style="margin-top:6px">
-        <span>💵 Jualan Customer:</span><b>${money(ys.custSalesTotal)}</b>
+        <span>💵 Customer Sales:</span><b>${money(ys.custSalesTotal)}</b>
       </div>
       <div class="row" style="color:var(--claim)">
-        <span>🎁 Tuntutan Makan Staf (Boss):</span><b>${money(ys.bossClaim)}</b>
+        <span>🎁 Staff Meal Claims (Owner):</span><b>${money(ys.bossClaim)}</b>
       </div>
       <div class="row" style="font-size:18px;font-weight:800;border-top:1.5px dashed var(--bd);padding-top:6px;color:var(--ok)">
-        <span>⭐ Grand Total Keseluruhan:</span><span>${money(ys.grandTotal)}</span>
+        <span>⭐ Grand Total:</span><span>${money(ys.grandTotal)}</span>
       </div>
-      <div class="mu" style="margin-top:4px">${ys.n} burger/item terjual • ${ys.ordersCount} pesanan</div>
+      <div class="mu" style="margin-top:4px">${ys.n} items sold • ${ys.ordersCount} total orders</div>
     </div>`;
 
     Object.keys(months).filter(m => m.startsWith(y)).sort().reverse().forEach(m => {
       const ms = sum(S.orders.filter(o => dkey(o.t).slice(0,7) == m));
       h += `
       <details>
-        <summary><b>${m}</b> — Customer: ${money(ms.custSalesTotal)} | Staf: ${money(ms.bossClaim)} | <b>Total: ${money(ms.grandTotal)}</b></summary>
-        <div class="mu" style="margin:4px 0 8px">${ms.n} items • Customer Cash: ${money(ms.custCash)} • QR: ${money(ms.custQr)}</div>
+        <summary><b>${m}</b> — Customer: ${money(ms.custSalesTotal)} | Staff: ${money(ms.bossClaim)} | <b>Total: ${money(ms.grandTotal)}</b></summary>
+        <div class="mu" style="margin:4px 0 8px">${ms.n} items • Cash: ${money(ms.custCash)} • QR: ${money(ms.custQr)}</div>
         ${Object.keys(months[m]).sort().reverse().map(d => {
           const ds = sum(S.orders.filter(o => dkey(o.t) == d));
           return `
           <div class="row">
             <button class="ghost" data-act="day" data-id="${d}">${d}</button>
-            <span>Customer: ${money(ds.custSalesTotal)} | Staf: ${money(ds.bossClaim)} | <b>${money(ds.grandTotal)}</b></span>
+            <span>Cust: ${money(ds.custSalesTotal)} | Staff: ${money(ds.bossClaim)} | <b>${money(ds.grandTotal)}</b></span>
           </div>`;
         }).join('')}
       </details>`;
@@ -872,7 +1063,7 @@ function vHist(){
   return h;
 }
 
-// ----------------- 6. STOK HARIAN -----------------
+// ----------------- 6. STOK HARIAN (PRESERVED IN MALAY FOR BOSS) -----------------
 let curStockDate = dkey(Date.now());
 function getStockForDate(targetDate){
   S.stockClosing = S.stockClosing || {};
@@ -920,10 +1111,9 @@ function vStock(){
   <button class="whatsapp-btn" data-act="copystockwa" style="margin-top:12px">📱 Copy WhatsApp Laporan Stok</button>`;
 }
 
-// ----------------- 7. CASH CLOSING REPORT (AUTO NEXT-DAY OPENING & CLEAN WA) -----------------
+// ----------------- 7. CASH REPORT (PRESERVED IN MALAY FOR BOSS) -----------------
 let curCashDate = dkey(Date.now());
 
-// Finds previous selling day closing to automatically use as opening
 function getPreviousClosing(targetDate){
   S.cashReports = S.cashReports || {};
   const pastDates = Object.keys(S.cashReports)
@@ -939,7 +1129,6 @@ function vCash(){
   S.cashReports = S.cashReports || {};
   const cr = S.cashReports[curCashDate] || { opening: '', closing: '', paidOut: '', paidIn: '' };
   
-  // Auto-fill opening from previous closing if not explicitly entered
   if(cr.opening === '' || cr.opening === undefined){
     const prevClosing = getPreviousClosing(curCashDate);
     if(prevClosing !== null) cr.opening = prevClosing.toFixed(2);
@@ -951,7 +1140,6 @@ function vCash(){
   const pi = parseFloat(cr.paidIn) || 0;
   const po = parseFloat(cr.paidOut) || 0;
   
-  // Only actual cash sales go into the drawer
   const expectedClosing = (op + pi + s.custCash - po);
   const displayedClosing = (cr.closing !== '' && cr.closing !== undefined) ? cr.closing : (expectedClosing > 0 ? expectedClosing.toFixed(2) : '');
 
@@ -983,13 +1171,13 @@ function vCash(){
 // ----------------- 8. SETTINGS -----------------
 function vSet(){
   return `
-  <h2>Customer Link (Pesan Dari Bilik)</h2>
+  <h2>Customer Link (For Room Online Orders)</h2>
   <div class="card">
-    <p class="mu" style="margin-top:0">Kongsikan link ini kepada pelanggan anda:</p>
+    <p class="mu" style="margin-top:0">Share this link with customers:</p>
     <input value="https://singgah-cafe.web.app/order.html" readonly style="font-weight:bold;color:var(--ac)">
   </div>
 
-  <h2>Menu &amp; prices</h2>
+  <h2>Menu &amp; Base Prices</h2>
   ${S.menu.map(x => `
     <div class="card">
       <div class="row">
@@ -1000,7 +1188,7 @@ function vSet(){
     </div>
   `).join('')}
   <div class="card">
-    <b>Add menu item</b>
+    <b>Add Menu Item</b>
     <div style="display:flex;gap:6px;margin-top:6px">
       <input id="mn" placeholder="Name" style="flex:1">
       <input id="mp" class="n" type="number" step="0.1" inputmode="decimal" placeholder="Price">
@@ -1029,11 +1217,30 @@ function render(){
   $('app').innerHTML = { order:vOrder, live:vLive, claim:vStaffClaim, today:vToday, hist:vHist, stock:vStock, cash:vCash, set:vSet }[tab]();
 }
 
-// ----------------- GLOBAL CLICK LISTENER -----------------
+// ----------------- GLOBAL EVENT LISTENERS -----------------
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(t.id === 'staffNameInput'){
+    staffClaimState.staffName = t.value;
+  }
+  if(t.dataset.ch === 'cust'){
+    orderCust = t.value;
+  }
+  if(t.dataset.ch === 'edit_it_name' && editingLiveOrder && editingLiveOrder.items[t.dataset.idx]){
+    editingLiveOrder.items[t.dataset.idx].n = t.value;
+  }
+  if(t.dataset.ch === 'edit_it_q' && editingLiveOrder && editingLiveOrder.items[t.dataset.idx]){
+    editingLiveOrder.items[t.dataset.idx].q = +t.value || 1;
+  }
+  if(t.dataset.ch === 'edit_it_note' && editingLiveOrder && editingLiveOrder.items[t.dataset.idx]){
+    editingLiveOrder.items[t.dataset.idx].note = t.value;
+  }
+});
+
 document.addEventListener('click', async e => {
-  if(e.target.id === 'staffModalOverlay'){ customItem = null; renderCustomModal(); return; }
+  if(e.target.id === 'wizardOverlay'){ activeWizard = null; renderWizardModal(); return; }
   if(e.target.id === 'editLiveOverlay'){ editingLiveOrder = null; renderEditLiveModal(); return; }
-  if(e.target.closest('#staffModalSheet') && !e.target.closest('[data-act]')){ return; }
+  if(e.target.closest('#wizardSheet') && !e.target.closest('[data-act]')){ return; }
   if(e.target.closest('#editLiveSheet') && !e.target.closest('[data-act]')){ return; }
 
   const b = e.target.closest('[data-act]'); if(!b) return;
@@ -1048,98 +1255,122 @@ document.addEventListener('click', async e => {
   if(a=='logout'){ await auth.signOut(); return; }
   if(a=='tab'){ tab = b.dataset.t; selDay = null; armed = null; }
   else if(a=='settype'){ orderType = b.dataset.type; }
-  else if(a=='setcat'){ selectedCategory = b.dataset.cat; render(); }
-  else if(a=='openmenu'){ openCustomizer(id); }
-  else if(a=='quickadd'){
-    e.stopPropagation();
-    const m = S.menu.find(x => x.id == id);
-    if(m){
-      cart.push({ lineId: uid(), itemId: m.id, name: m.name, basePrice: m.price, unitPrice: m.price, qty: 1, cheese: false, notes: [], customText: '' });
-      render(); toast(`Added 1× ${m.name}`);
+
+  // Wizard Launchers
+  else if(a=='start_wizard'){ openWizard(b.dataset.val); }
+  else if(a=='close_wizard'){ activeWizard = null; renderWizardModal(); }
+  else if(a=='wz_meat'){
+    if(activeWizard){ activeWizard.meat = b.dataset.val; renderWizardModal(); }
+  }
+  else if(a=='wz_style_normal'){
+    if(activeWizard && activeWizard.type === 'burger'){
+      activeWizard.styles = { special: false, double: false, pattaya: false };
+      renderWizardModal();
     }
   }
+  else if(a=='wz_style'){
+    if(activeWizard && activeWizard.type === 'burger'){
+      const val = b.dataset.val;
+      activeWizard.styles[val] = !activeWizard.styles[val];
+      renderWizardModal();
+    }
+  }
+  else if(a=='wz_cheese'){
+    if(activeWizard){
+      activeWizard.cheese = !activeWizard.cheese;
+      renderWizardModal();
+    }
+  }
+  else if(a=='wz_egg_inc'){
+    if(activeWizard && activeWizard.type === 'benjo'){
+      activeWizard.extraEggs++;
+      renderWizardModal();
+    }
+  }
+  else if(a=='wz_egg_dec'){
+    if(activeWizard && activeWizard.type === 'benjo'){
+      if(activeWizard.extraEggs > 0) activeWizard.extraEggs--;
+      renderWizardModal();
+    }
+  }
+  else if(a=='wz_opt'){
+    if(activeWizard){
+      const sec = b.dataset.sec;
+      const val = b.dataset.val;
+      if(activeWizard.selected[sec] === val) activeWizard.selected[sec] = '';
+      else activeWizard.selected[sec] = val;
+      renderWizardModal();
+    }
+  }
+  else if(a=='confirm_wizard'){
+    if(activeWizard){
+      const txt = $('wzCustomText');
+      if(txt) activeWizard.customText = txt.value.trim();
+
+      const unitPrice = calcWizardPrice();
+      let itemName = "";
+      const notes = [];
+
+      if(activeWizard.type === 'burger'){
+        const meatName = (activeWizard.meat === 'ayam' ? 'Chicken' : 'Beef');
+        const styleList = [];
+        if(activeWizard.styles.special) styleList.push('Special');
+        if(activeWizard.styles.double) styleList.push('Double');
+        if(activeWizard.styles.pattaya) styleList.push('Pattaya');
+        
+        itemName = `Burger ${meatName}${styleList.length ? ` (${styleList.join(', ')})` : ''}`;
+      } else if(activeWizard.type === 'oblong'){
+        const meatCap = activeWizard.meat.charAt(0).toUpperCase() + activeWizard.meat.slice(1);
+        itemName = `Oblong ${meatCap}`;
+      } else if(activeWizard.type === 'benjo'){
+        itemName = `Benjo${activeWizard.extraEggs > 0 ? ` (+${activeWizard.extraEggs} Eggs)` : ''}`;
+      }
+
+      if(activeWizard.cheese) notes.push('Cheese (+RM2)');
+      Object.keys(activeWizard.selected).forEach(k => {
+        if(activeWizard.selected[k]) notes.push(activeWizard.selected[k]);
+      });
+      if(activeWizard.customText) notes.push(activeWizard.customText);
+
+      cart.push({
+        lineId: uid(),
+        name: itemName,
+        unitPrice: unitPrice,
+        qty: 1,
+        notes: notes
+      });
+
+      activeWizard = null;
+      renderWizardModal();
+      render();
+      toast('Item added to order!');
+    }
+  }
+
+  // Cart Qty Controls
   else if(a=='cart_inc'){
     const item = cart.find(c => c.lineId == id);
     if(item){ item.qty = (item.qty || 1) + 1; render(); }
   }
   else if(a=='cart_dec'){
     const item = cart.find(c => c.lineId == id);
-    // Ignore if already 1 (Does NOT delete)
     if(item && item.qty > 1){ item.qty--; render(); }
   }
   else if(a=='delcart'){
     cart = cart.filter(c => c.lineId != id);
     render();
   }
-  else if(a=='editcart'){
-    const itemInCart = cart.find(c => c.lineId == id);
-    if(itemInCart) openCustomizer(itemInCart.itemId, id);
-  }
-  else if(a=='closemodal'){ customItem = null; renderCustomModal(); }
-  else if(a=='zus_cheese'){
-    if(customItem){
-      const txt = $('zusCustomText'); if(txt) customItem.customText = txt.value;
-      customItem.cheese = !customItem.cheese;
-      renderCustomModal();
-    }
-  }
-  else if(a=='zus_opt'){
-    if(customItem){
-      const txt = $('zusCustomText'); if(txt) customItem.customText = txt.value;
-      const sec = b.dataset.sec;
-      const val = b.dataset.val;
-
-      // 1 option per section
-      if(customItem.selected[sec] === val){
-        customItem.selected[sec] = '';
-      } else {
-        customItem.selected[sec] = val;
-      }
-      renderCustomModal();
-    }
-  }
-  else if(a=='zus_confirm'){
-    if(customItem){
-      const txt = $('zusCustomText'); if(txt) customItem.customText = txt.value.trim();
-      const unitPrice = customItem.basePrice + (customItem.cheese ? 2 : 0);
-      
-      const finalNotes = [];
-      Object.keys(customItem.selected).forEach(k => {
-        if(customItem.selected[k]) finalNotes.push(customItem.selected[k]);
-      });
-
-      const lineData = {
-        lineId: customItem.lineId,
-        itemId: customItem.itemId,
-        name: customItem.name,
-        basePrice: customItem.basePrice,
-        unitPrice: unitPrice,
-        qty: customItem.qty || 1,
-        cheese: customItem.cheese,
-        notes: finalNotes,
-        customText: customItem.customText || ''
-      };
-      const existingIdx = cart.findIndex(c => c.lineId == customItem.lineId);
-      if(existingIdx > -1) cart[existingIdx] = lineData; else cart.push(lineData);
-      
-      customItem = null;
-      renderCustomModal();
-      render();
-      toast('Added to order!');
-    }
-  }
   else if(a=='clear'){ cart = []; orderCust = ''; render(); }
   else if(a=='pay'){
     if(!cart.length){ toast('Add items first'); return; }
     
     const payMethod = b.dataset.p; // 'cash' or 'qr'
-    const items = cart.map(c => {
-      const notes = [];
-      if(c.cheese) notes.push('Cheese (+RM2)');
-      if(c.notes && c.notes.length) notes.push(...c.notes);
-      if(c.customText) notes.push(c.customText);
-      return { id: c.itemId, n: c.name, p: c.unitPrice, q: c.qty || 1, note: notes.join(', ') };
-    });
+    const items = cart.map(c => ({
+      n: c.name,
+      p: c.unitPrice,
+      q: c.qty || 1,
+      note: (c.notes || []).join(', ')
+    }));
 
     const custNameDisplay = (orderCust.trim()) || 'Walk-in';
 
@@ -1160,7 +1391,7 @@ document.addEventListener('click', async e => {
     toast('Order sent to kitchen!');
   }
 
-  // Live Order Actions & Edit
+  // Live Orders & Edit Live
   else if(a=='setstatus'){
     const ord = S.orders.find(o => o.id == id);
     if(ord){
@@ -1192,7 +1423,7 @@ document.addEventListener('click', async e => {
   else if(a=='edit_add_item'){
     if(editingLiveOrder){
       editingLiveOrder.items = editingLiveOrder.items || [];
-      editingLiveOrder.items.push({ n: 'Burger Ayam', q: 1, p: 6, note: '' });
+      editingLiveOrder.items.push({ n: 'Burger Chicken', q: 1, p: 5.50, note: '' });
       renderEditLiveModal();
     }
   }
@@ -1214,17 +1445,23 @@ document.addEventListener('click', async e => {
     }
   }
 
-  // Staff Meal Builder Actions
+  // Staff Meal Builder Actions (Preserves staff name!)
   else if(a=='sc_base'){
+    const nameInput = $('staffNameInput');
+    if(nameInput) staffClaimState.staffName = nameInput.value;
     staffClaimState.burgerId = b.dataset.id;
     render();
   }
   else if(a=='sc_addon'){
+    const nameInput = $('staffNameInput');
+    if(nameInput) staffClaimState.staffName = nameInput.value;
     const ad = b.dataset.ad;
     staffClaimState.addons[ad] = !staffClaimState.addons[ad];
     render();
   }
   else if(a=='sc_opt'){
+    const nameInput = $('staffNameInput');
+    if(nameInput) staffClaimState.staffName = nameInput.value;
     const sec = b.dataset.sec;
     const val = b.dataset.val;
     if(staffClaimState.selected[sec] === val) staffClaimState.selected[sec] = '';
@@ -1234,13 +1471,13 @@ document.addEventListener('click', async e => {
   else if(a=='submit_staff_claim'){
     const nameInput = $('staffNameInput');
     const name = (nameInput ? nameInput.value : staffClaimState.staffName).trim();
-    if(!name){ alert('Sila masukkan nama staf anda!'); return; }
+    if(!name){ alert('Please enter staff name!'); return; }
     staffClaimState.staffName = name;
 
     const baseItems = [
-      { id: 'sb_ayam', name: 'Burger Ayam', basePrice: 6.00 },
-      { id: 'sb_daging', name: 'Burger Daging', basePrice: 7.00 },
-      { id: 'sb_benjo', name: 'Benjo', basePrice: 4.00 }
+      { id: 'sb_ayam', name: 'Burger Ayam', basePrice: 5.50 },
+      { id: 'sb_daging', name: 'Burger Daging', basePrice: 5.50 },
+      { id: 'sb_benjo', name: 'Benjo', basePrice: 3.50 }
     ];
     const curBase = baseItems.find(b => b.id === staffClaimState.burgerId) || baseItems[0];
 
@@ -1283,9 +1520,9 @@ document.addEventListener('click', async e => {
 
     S.orders.push(newOrder);
     save();
-    toast(`Staff Meal dihantar! (Staf Bayar: ${money(staffPay)})`);
+    toast(`Staff Meal sent! (Staff Pays: ${money(staffPay)})`);
     
-    // Reset staff builder
+    // Reset selections but keep staff name intact
     staffClaimState.addons = { special: false, patty: false, cheese: false, pattaya: false };
     staffClaimState.selected = { sayur: '', bawang: '', coleslaw: '', sosCili: '', sosBp: '', mayo: '' };
     staffClaimState.customText = '';
@@ -1300,7 +1537,10 @@ document.addEventListener('click', async e => {
     const k = b.dataset.k;
     if(armed != k+id){ armed = k+id; render(); return; }
     armed = null;
-    if(k=='order'){ S.orders = S.orders.filter(o => o.id != id); db.collection('orders').doc(id).delete().catch(()=>{}); }
+    if(k=='order'){
+      S.orders = S.orders.filter(o => o.id != id);
+      db.collection('orders').doc(id).delete().catch(()=>{});
+    }
     if(k=='menu') S.menu = S.menu.filter(o => o.id != id);
     save();
   }
@@ -1335,14 +1575,6 @@ document.addEventListener('click', async e => {
     navigator.clipboard.writeText(msg).then(() => toast('✅ Laporan Cash disalin untuk WhatsApp!'));
   }
   render();
-});
-
-document.addEventListener('input', e => {
-  const t = e.target, c = t.dataset.ch, idx = t.dataset.idx;
-  if(c=='cust') orderCust = t.value;
-  if(c=='edit_it_name' && editingLiveOrder && editingLiveOrder.items[idx]) editingLiveOrder.items[idx].n = t.value;
-  if(c=='edit_it_q' && editingLiveOrder && editingLiveOrder.items[idx]) editingLiveOrder.items[idx].q = +t.value || 1;
-  if(c=='edit_it_note' && editingLiveOrder && editingLiveOrder.items[idx]) editingLiveOrder.items[idx].note = t.value;
 });
 
 document.addEventListener('change', e => {

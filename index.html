@@ -134,18 +134,19 @@ const DEFAULT_STOCK_STRUCTURE = [
   }
 ];
 
-// Initial default menu with updated prices
+// Initial default menu with updated style prices
 const defaultData = {
   menu: [
-    {id:'m1', name:'Burger Chicken', price:5.50},
-    {id:'m2', name:'Burger Beef', price:5.50},
+    {id:'m1', name:'Burger Chicken (Normal)', price:5.50},
+    {id:'m2', name:'Burger Beef (Normal)', price:5.50},
     {id:'m3', name:'Burger Special', price:6.50},
-    {id:'m4', name:'Burger Double', price:8.50},
-    {id:'m5', name:'Burger Pattaya', price:11.00},
-    {id:'m6', name:'Benjo', price:3.50},
-    {id:'m7', name:'Oblong Ayam', price:8.50},
-    {id:'m8', name:'Oblong Daging', price:9.00},
-    {id:'m9', name:'Oblong Kambing', price:10.50}
+    {id:'m4', name:'Burger Double', price:7.50},
+    {id:'m5', name:'Burger Double Special', price:8.50},
+    {id:'m6', name:'Burger Pattaya Special', price:11.00},
+    {id:'m7', name:'Benjo', price:3.50},
+    {id:'m8', name:'Oblong Ayam', price:8.50},
+    {id:'m9', name:'Oblong Daging', price:9.00},
+    {id:'m10', name:'Oblong Kambing', price:10.50}
   ],
   orders: [],
   stockClosing: {}, 
@@ -184,22 +185,26 @@ const formatDMY = dStr => {
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
 
-// Dynamic lookup of Burger Style prices (Normal 5.50, Special 6.50, Double 8.50, Pattaya 11.00)
+// Dynamic lookup of Burger Style prices: Normal 5.50, Special 6.50, Double 7.50, Double Special 8.50, Pattaya Special 11.00
 function getBurgerStylePrice(style){
   if(style === 'special'){
-    const f = S.menu.find(m => m.name.toLowerCase().includes('special'));
+    const f = S.menu.find(m => m.name.toLowerCase().includes('special') && !m.name.toLowerCase().includes('double') && !m.name.toLowerCase().includes('pattaya') && !m.name.toLowerCase().includes('pataya'));
     return f ? Number(f.price) : 6.50;
   }
   if(style === 'double'){
-    const f = S.menu.find(m => m.name.toLowerCase().includes('double'));
+    const f = S.menu.find(m => m.name.toLowerCase().includes('double') && !m.name.toLowerCase().includes('special'));
+    return f ? Number(f.price) : 7.50;
+  }
+  if(style === 'double_special'){
+    const f = S.menu.find(m => m.name.toLowerCase().includes('double') && m.name.toLowerCase().includes('special'));
     return f ? Number(f.price) : 8.50;
   }
-  if(style === 'pattaya'){
+  if(style === 'pattaya' || style === 'pattaya_special'){
     const f = S.menu.find(m => m.name.toLowerCase().includes('pattaya') || m.name.toLowerCase().includes('pataya'));
     return f ? Number(f.price) : 11.00;
   }
   // Normal burger style
-  const f = S.menu.find(m => m.name.toLowerCase().includes('burger chicken') || m.name.toLowerCase().includes('burger ayam') || m.name.toLowerCase().includes('burger beef') || m.name.toLowerCase().includes('burger daging'));
+  const f = S.menu.find(m => m.name.toLowerCase().includes('burger chicken') || m.name.toLowerCase().includes('burger ayam') || m.name.toLowerCase().includes('burger normal'));
   return f ? Number(f.price) : 5.50;
 }
 
@@ -216,7 +221,8 @@ function getBaseMenuPrice(type, meat){
   }
   if(type === 'benjo'){
     const f = S.menu.find(m => m.name.toLowerCase().includes('benjo'));
-    return f ? Number(f.price) : 3.50;
+    if(f) return Number(f.price);
+    return 3.50;
   }
   return 5.50;
 }
@@ -344,7 +350,7 @@ function openWizard(category){
     activeWizard = {
       type: 'burger',
       meat: 'ayam', // 'ayam' or 'daging'
-      style: 'normal', // 'normal', 'special', 'double', 'pattaya'
+      style: 'normal', // 'normal', 'special', 'double', 'double_special', 'pattaya_special'
       cheese: false,
       selected: { sayur: '', bawang: '', coleslaw: '', sosCili: '', sosBp: '', mayo: '' },
       customText: ''
@@ -374,7 +380,7 @@ function calcWizardPrice(){
   let p = 0;
 
   if(activeWizard.type === 'burger'){
-    // Step 2 fixed price for chosen style
+    // Step 2 fixed price for chosen style (Normal 5.50, Special 6.50, Double 7.50, Double Special 8.50, Pattaya Special 11.00)
     p = getBurgerStylePrice(activeWizard.style);
     if(activeWizard.cheese) p += 2.00;
   } else if(activeWizard.type === 'oblong'){
@@ -424,8 +430,11 @@ function renderWizardModal(){
           <button type="button" class="zus-btn ${activeWizard.style==='double'?'active':''}" data-act="wz_set_style" data-val="double">
             Double (${money(getBurgerStylePrice('double'))})
           </button>
-          <button type="button" class="zus-btn ${activeWizard.style==='pattaya'?'active':''}" data-act="wz_set_style" data-val="pattaya">
-            Pattaya (${money(getBurgerStylePrice('pattaya'))})
+          <button type="button" class="zus-btn ${activeWizard.style==='double_special'?'active':''}" data-act="wz_set_style" data-val="double_special">
+            Double Special (${money(getBurgerStylePrice('double_special'))})
+          </button>
+          <button type="button" class="zus-btn ${activeWizard.style==='pattaya_special'?'active':''}" data-act="wz_set_style" data-val="pattaya_special">
+            Pattaya Special (${money(getBurgerStylePrice('pattaya_special'))})
           </button>
         </div>
       </div>
@@ -1319,7 +1328,7 @@ document.addEventListener('click', async e => {
   }
   else if(a=='wz_set_style'){
     if(activeWizard && activeWizard.type === 'burger'){
-      activeWizard.style = b.dataset.val; // 'normal', 'special', 'double', 'pattaya'
+      activeWizard.style = b.dataset.val;
       renderWizardModal();
     }
   }
@@ -1364,7 +1373,8 @@ document.addEventListener('click', async e => {
         let styleName = 'Normal';
         if(activeWizard.style === 'special') styleName = 'Special';
         else if(activeWizard.style === 'double') styleName = 'Double';
-        else if(activeWizard.style === 'pattaya') styleName = 'Pattaya';
+        else if(activeWizard.style === 'double_special') styleName = 'Double Special';
+        else if(activeWizard.style === 'pattaya_special' || activeWizard.style === 'pattaya') styleName = 'Pattaya Special';
         
         itemName = `Burger ${meatName} (${styleName})`;
       } else if(activeWizard.type === 'oblong'){
@@ -1402,6 +1412,7 @@ document.addEventListener('click', async e => {
   }
   else if(a=='cart_dec'){
     const item = cart.find(c => c.lineId == id);
+    // Ignore if 1 (Does NOT delete item)
     if(item && item.qty > 1){ item.qty--; render(); }
   }
   else if(a=='delcart'){
@@ -1493,7 +1504,7 @@ document.addEventListener('click', async e => {
     }
   }
 
-  // Staff Meal Builder Actions
+  // Staff Meal Builder Actions (Preserves staff name!)
   else if(a=='sc_base'){
     const nameInput = $('staffNameInput');
     if(nameInput) staffClaimState.staffName = nameInput.value;

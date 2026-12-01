@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Singgah Cafe POS</title>
 <style>
 :root{--bg:#f8f9fa;--card:#ffffff;--tx:#212529;--mu:#6c757d;--ac:#ff6b00;--ok:#20c997;--bd:#dee2e6;--blue:#0d6efd;--warn:#ffc107;--claim:#7950f2;box-sizing:border-box}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--card:#1e1e1e;--tx:#f8f9fa;--mu:#a0a0a0;--ac:#ff822d;--ok:#2dd4bf;--bd:#2e2e2e;--blue:#3b82f6;--warn:#facc15;--claim:#9775fa;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--card:#1e1e1e;--tx:#f8f9fa;--mu:#a0a0a0;--ac:#ff822d;--ok:#2dd4bf;--bd:#2e2e2e;--blue:#3b82f6;--warn:#facc15;--claim:#9775fa;color-scheme:dark}}
 *{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:16px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:0 12px 70px;max-width:780px;margin:auto}
 h2{margin:18px 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}h3{margin:16px 0 8px;font-size:16px;color:var(--mu)}
 
@@ -17,12 +17,12 @@ nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,0.03)}
 button{font:inherit;cursor:pointer;border-radius:10px}
 
-/* Main 3 Big Menu Buttons */
-.main-menu-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
-.menu-hero-btn{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:24px 8px;text-align:center;cursor:pointer;transition:all .15s}
+/* Main Menu Grid */
+.main-menu-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:10px;margin:12px 0}
+.menu-hero-btn{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:22px 8px;text-align:center;cursor:pointer;transition:all .15s}
 .menu-hero-btn:active{transform:scale(0.96);border-color:var(--ac)}
-.menu-hero-btn .icon{font-size:36px;display:block;margin-bottom:6px}
-.menu-hero-btn b{font-size:17px;display:block}
+.menu-hero-btn .icon{font-size:34px;display:block;margin-bottom:6px}
+.menu-hero-btn b{font-size:16px;display:block}
 
 .row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
 .q{display:flex;align-items:center;gap:6px}
@@ -78,6 +78,7 @@ input.n{width:90px}.tot{font-size:24px;font-weight:800}.mu{color:var(--mu);font-
 <div id="toast"></div>
 <div id="wizardModal" style="display:none"></div>
 <div id="editLiveModal" style="display:none"></div>
+<div id="othersModal" style="display:none"></div>
 
 <!-- Firebase SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -134,7 +135,7 @@ const DEFAULT_STOCK_STRUCTURE = [
   }
 ];
 
-// Initial default menu with updated style prices
+// Initial default menu
 const defaultData = {
   menu: [
     {id:'m1', name:'Burger Chicken (Normal)', price:5.50},
@@ -142,11 +143,12 @@ const defaultData = {
     {id:'m3', name:'Burger Special', price:6.50},
     {id:'m4', name:'Burger Double', price:7.50},
     {id:'m5', name:'Burger Double Special', price:8.50},
-    {id:'m6', name:'Burger Pattaya Special', price:11.00},
-    {id:'m7', name:'Benjo', price:3.50},
-    {id:'m8', name:'Oblong Ayam', price:8.50},
-    {id:'m9', name:'Oblong Daging', price:9.00},
-    {id:'m10', name:'Oblong Kambing', price:10.50}
+    {id:'m6', name:'Burger Pattaya', price:8.00},
+    {id:'m7', name:'Burger Pattaya Special', price:11.00},
+    {id:'m8', name:'Benjo', price:3.50},
+    {id:'m9', name:'Oblong Ayam', price:8.50},
+    {id:'m10', name:'Oblong Daging', price:9.00},
+    {id:'m11', name:'Oblong Kambing', price:10.50}
   ],
   orders: [],
   stockClosing: {}, 
@@ -185,7 +187,7 @@ const formatDMY = dStr => {
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
 
-// Dynamic lookup of Burger Style prices: Normal 5.50, Special 6.50, Double 7.50, Double Special 8.50, Pattaya Special 11.00
+// Dynamic lookup of Burger Style prices
 function getBurgerStylePrice(style){
   if(style === 'special'){
     const f = S.menu.find(m => m.name.toLowerCase().includes('special') && !m.name.toLowerCase().includes('double') && !m.name.toLowerCase().includes('pattaya') && !m.name.toLowerCase().includes('pataya'));
@@ -199,8 +201,12 @@ function getBurgerStylePrice(style){
     const f = S.menu.find(m => m.name.toLowerCase().includes('double') && m.name.toLowerCase().includes('special'));
     return f ? Number(f.price) : 8.50;
   }
-  if(style === 'pattaya' || style === 'pattaya_special'){
-    const f = S.menu.find(m => m.name.toLowerCase().includes('pattaya') || m.name.toLowerCase().includes('pataya'));
+  if(style === 'pattaya'){
+    const f = S.menu.find(m => (m.name.toLowerCase().includes('pattaya') || m.name.toLowerCase().includes('pataya')) && !m.name.toLowerCase().includes('special'));
+    return f ? Number(f.price) : 8.00;
+  }
+  if(style === 'pattaya_special'){
+    const f = S.menu.find(m => (m.name.toLowerCase().includes('pattaya') || m.name.toLowerCase().includes('pataya')) && m.name.toLowerCase().includes('special'));
     return f ? Number(f.price) : 11.00;
   }
   // Normal burger style
@@ -350,7 +356,7 @@ function openWizard(category){
     activeWizard = {
       type: 'burger',
       meat: 'ayam', // 'ayam' or 'daging'
-      style: 'normal', // 'normal', 'special', 'double', 'double_special', 'pattaya_special'
+      style: 'normal', // 'normal', 'special', 'double', 'double_special', 'pattaya', 'pattaya_special'
       cheese: false,
       selected: { sayur: '', bawang: '', coleslaw: '', sosCili: '', sosBp: '', mayo: '' },
       customText: ''
@@ -380,7 +386,6 @@ function calcWizardPrice(){
   let p = 0;
 
   if(activeWizard.type === 'burger'){
-    // Step 2 fixed price for chosen style (Normal 5.50, Special 6.50, Double 7.50, Double Special 8.50, Pattaya Special 11.00)
     p = getBurgerStylePrice(activeWizard.style);
     if(activeWizard.cheese) p += 2.00;
   } else if(activeWizard.type === 'oblong'){
@@ -397,7 +402,7 @@ function renderWizardModal(){
   const modalBox = $('wizardModal');
   if(!activeWizard){ modalBox.style.display = 'none'; modalBox.innerHTML = ''; return; }
 
-  // Preserve scroll position so tapping remarks does NOT jump to top
+  // Preserve scroll position
   const existingBody = modalBox.querySelector('.modal-body');
   const savedScrollTop = existingBody ? existingBody.scrollTop : 0;
 
@@ -432,6 +437,9 @@ function renderWizardModal(){
           </button>
           <button type="button" class="zus-btn ${activeWizard.style==='double_special'?'active':''}" data-act="wz_set_style" data-val="double_special">
             Double Special (${money(getBurgerStylePrice('double_special'))})
+          </button>
+          <button type="button" class="zus-btn ${activeWizard.style==='pattaya'?'active':''}" data-act="wz_set_style" data-val="pattaya">
+            Pattaya (${money(getBurgerStylePrice('pattaya'))})
           </button>
           <button type="button" class="zus-btn ${activeWizard.style==='pattaya_special'?'active':''}" data-act="wz_set_style" data-val="pattaya_special">
             Pattaya Special (${money(getBurgerStylePrice('pattaya_special'))})
@@ -659,7 +667,49 @@ function renderWizardModal(){
   }
 }
 
-// ----------------- 1. ORDER VIEW (ONLY 3 MENU HEROES) -----------------
+// ----------------- OTHERS (CUSTOM ORDER) MODAL -----------------
+function renderOthersModal(show = true){
+  const modalBox = $('othersModal');
+  if(!show){ modalBox.style.display = 'none'; modalBox.innerHTML = ''; return; }
+
+  modalBox.innerHTML = `
+  <div class="modal-overlay" id="othersOverlay">
+    <div class="modal-sheet" id="othersSheet">
+      <div class="modal-header">
+        <div>
+          <b style="font-size:17px">📝 Custom / Unexpected Order</b>
+          <div class="mu" style="font-size:12px">Enter custom item name &amp; price</div>
+        </div>
+        <button type="button" class="ghost" data-act="close_others_modal" style="padding:6px 12px;font-size:18px;font-weight:bold">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <label style="font-weight:700">Item Name:</label>
+        <input id="customOrderName" placeholder="e.g. Triple Burger / Nasi Goreng / Extra Roti" style="margin:6px 0 14px">
+
+        <label style="font-weight:700">Price (RM):</label>
+        <input id="customOrderPrice" type="number" step="0.10" inputmode="decimal" placeholder="e.g. 12.50" style="margin:6px 0 14px">
+
+        <label style="font-weight:700">Special Remarks / Notes (Optional):</label>
+        <input id="customOrderNotes" placeholder="e.g. Extra pedas / bungkus asing" style="margin:6px 0 6px">
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="big" style="background:var(--ac);width:100%" data-act="confirm_others_order">
+          Add Custom Item to Order
+        </button>
+      </div>
+    </div>
+  </div>`;
+  modalBox.style.display = 'block';
+
+  ['customOrderName', 'customOrderPrice', 'customOrderNotes'].forEach(id => {
+    const el = $(id);
+    if(el) el.addEventListener('keydown', e => { if(e.key === 'Enter') e.preventDefault(); });
+  });
+}
+
+// ----------------- 1. ORDER VIEW (MENU HEROES + OTHERS) -----------------
 function vOrder(){
   let total = 0;
 
@@ -710,6 +760,11 @@ function vOrder(){
       <b>Benjo</b>
       <span class="mu" style="font-size:12px">Egg Burger</span>
     </div>
+    <div class="menu-hero-btn" data-act="open_others_modal">
+      <span class="icon">📝</span>
+      <b>Others</b>
+      <span class="mu" style="font-size:12px">Custom Item &amp; Price</span>
+    </div>
   </div>
 
   <h2>Current Order</h2>
@@ -720,7 +775,7 @@ function vOrder(){
       <button class="type-btn ${orderType=='delivery'?'active':''}" data-act="settype" data-type="delivery">🛵 Delivery</button>
     </div>
     
-    <div>${lines || '<p class="mu" style="margin:12px 0">Tap Burger, Oblong, or Benjo above to begin.</p>'}</div>
+    <div>${lines || '<p class="mu" style="margin:12px 0">Tap Burger, Oblong, Benjo, or Others above to begin.</p>'}</div>
     
     <div class="row" style="margin-top:12px;padding-top:10px;border-top:2px dashed var(--bd)">
       <span>Total</span>
@@ -1142,14 +1197,12 @@ function vStock(){
 // ----------------- 7. CASH REPORT (AUTO PREVIOUS CLOSING -> TODAY OPENING) -----------------
 let curCashDate = dkey(Date.now());
 
-// Computes the actual or expected closing for a given historical date
 function getDayClosing(dStr){
   if(!S.cashReports || !S.cashReports[dStr]) return null;
   const rep = S.cashReports[dStr];
   if(rep.closing !== '' && rep.closing !== undefined && !isNaN(parseFloat(rep.closing))){
     return parseFloat(rep.closing);
   }
-  // If not manually entered, compute expected closing from orders
   const dayOrders = (S.orders || []).filter(o => dkey(o.t) == dStr);
   const s = sum(dayOrders);
   const op = parseFloat(rep.opening) || 0;
@@ -1158,7 +1211,6 @@ function getDayClosing(dStr){
   return (op + pi + s.custCash - po);
 }
 
-// Automatically retrieves the closing of the previous selling day to become today's opening
 function getPreviousClosing(targetDate){
   S.cashReports = S.cashReports || {};
   const pastDates = Object.keys(S.cashReports)
@@ -1181,7 +1233,6 @@ function vCash(){
   S.cashReports = S.cashReports || {};
   const cr = S.cashReports[curCashDate] = S.cashReports[curCashDate] || { opening: '', closing: '', paidOut: '', paidIn: '' };
   
-  // Auto-fill opening from previous closing if not locked by manual input
   const prevClosing = getPreviousClosing(curCashDate);
   if(prevClosing !== null){
     if(cr.opening === '' || cr.opening === undefined || cr.isAutoOpening){
@@ -1198,7 +1249,6 @@ function vCash(){
   
   const expectedClosing = (op + pi + s.custCash - po);
 
-  // Automatically save closing so tomorrow's opening always has the exact closing
   if(cr.closing === '' || cr.closing === undefined || cr.isAutoClosing){
     cr.closing = expectedClosing.toFixed(2);
     cr.isAutoClosing = true;
@@ -1304,8 +1354,10 @@ document.addEventListener('input', e => {
 document.addEventListener('click', async e => {
   if(e.target.id === 'wizardOverlay'){ activeWizard = null; renderWizardModal(); return; }
   if(e.target.id === 'editLiveOverlay'){ editingLiveOrder = null; renderEditLiveModal(); return; }
+  if(e.target.id === 'othersOverlay'){ renderOthersModal(false); return; }
   if(e.target.closest('#wizardSheet') && !e.target.closest('[data-act]')){ return; }
   if(e.target.closest('#editLiveSheet') && !e.target.closest('[data-act]')){ return; }
+  if(e.target.closest('#othersSheet') && !e.target.closest('[data-act]')){ return; }
 
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act, id = b.dataset.id;
@@ -1374,7 +1426,8 @@ document.addEventListener('click', async e => {
         if(activeWizard.style === 'special') styleName = 'Special';
         else if(activeWizard.style === 'double') styleName = 'Double';
         else if(activeWizard.style === 'double_special') styleName = 'Double Special';
-        else if(activeWizard.style === 'pattaya_special' || activeWizard.style === 'pattaya') styleName = 'Pattaya Special';
+        else if(activeWizard.style === 'pattaya') styleName = 'Pattaya';
+        else if(activeWizard.style === 'pattaya_special') styleName = 'Pattaya Special';
         
         itemName = `Burger ${meatName} (${styleName})`;
       } else if(activeWizard.type === 'oblong'){
@@ -1405,6 +1458,46 @@ document.addEventListener('click', async e => {
     }
   }
 
+  // Others Modal Handlers
+  else if(a=='open_others_modal'){
+    renderOthersModal(true);
+  }
+  else if(a=='close_others_modal'){
+    renderOthersModal(false);
+  }
+  else if(a=='confirm_others_order'){
+    const nameEl = $('customOrderName');
+    const priceEl = $('customOrderPrice');
+    const notesEl = $('customOrderNotes');
+
+    const name = nameEl ? nameEl.value.trim() : '';
+    const price = priceEl ? parseFloat(priceEl.value) : 0;
+    const notes = notesEl ? notesEl.value.trim() : '';
+
+    if(!name){
+      toast('Please enter custom item name!');
+      if(nameEl) nameEl.focus();
+      return;
+    }
+    if(isNaN(price) || price <= 0){
+      toast('Please enter a valid price!');
+      if(priceEl) priceEl.focus();
+      return;
+    }
+
+    cart.push({
+      lineId: uid(),
+      name: name,
+      unitPrice: price,
+      qty: 1,
+      notes: notes ? [notes] : []
+    });
+
+    renderOthersModal(false);
+    render();
+    toast('Custom item added to order!');
+  }
+
   // Cart Qty Controls
   else if(a=='cart_inc'){
     const item = cart.find(c => c.lineId == id);
@@ -1412,7 +1505,6 @@ document.addEventListener('click', async e => {
   }
   else if(a=='cart_dec'){
     const item = cart.find(c => c.lineId == id);
-    // Ignore if 1 (Does NOT delete item)
     if(item && item.qty > 1){ item.qty--; render(); }
   }
   else if(a=='delcart'){
@@ -1504,7 +1596,7 @@ document.addEventListener('click', async e => {
     }
   }
 
-  // Staff Meal Builder Actions (Preserves staff name!)
+  // Staff Meal Builder Actions
   else if(a=='sc_base'){
     const nameInput = $('staffNameInput');
     if(nameInput) staffClaimState.staffName = nameInput.value;
@@ -1581,7 +1673,6 @@ document.addEventListener('click', async e => {
     save();
     toast(`Staff Meal sent! (Staff Pays: ${money(staffPay)})`);
     
-    // Reset selections but keep staff name intact
     staffClaimState.addons = { special: false, patty: false, cheese: false, pattaya: false };
     staffClaimState.selected = { sayur: '', bawang: '', coleslaw: '', sosCili: '', sosBp: '', mayo: '' };
     staffClaimState.customText = '';

@@ -1,11 +1,10 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Singgah Cafe POS</title>
 <style>
 :root{--bg:#f8f9fa;--card:#ffffff;--tx:#212529;--mu:#6c757d;--ac:#ff6b00;--ok:#20c997;--bd:#dee2e6;--blue:#0d6efd;--warn:#ffc107;--claim:#7950f2;box-sizing:border-box}
-@media (prefers-color-scheme:dark){:root{--bg:#121212;--card:#1e1e1e;--tx:#f8f9fa;--mu:#a0a0a0;--ac:#ff822d;--ok:#2dd4bf;--bd:#2e2e2e;--blue:#3b82f6;--warn:#facc15;--claim:#9775fa;color-scheme:dark}}
-*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:16px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:0 12px 70px;max-width:780px;margin:auto}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--card:#1e1e1e;--tx:#f8f9fa;--mu:#a0a0a0;--ac:#ff822d;--ok:#2dd4bf;--bd:#2e2e2e;--blue:#3b82f6;--warn:#facc15;--claim:#9775fa;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:16px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:0 12px 70px;max-width:980px;margin:auto}
 h2{margin:18px 0 10px;font-size:19px;display:flex;align-items:center;gap:8px}h3{margin:16px 0 8px;font-size:16px;color:var(--mu)}
 
-/* Top Navigation Bar */
 header{position:sticky;top:0;background:var(--card);z-index:100;border-bottom:1px solid var(--bd);margin:0 -12px 12px;padding:8px 12px 6px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
 .top-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 nav{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding-bottom:4px;-webkit-overflow-scrolling:touch}
@@ -17,12 +16,11 @@ nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,0.03)}
 button{font:inherit;cursor:pointer;border-radius:10px}
 
-/* Main Menu Grid */
 .main-menu-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:10px;margin:12px 0}
-.menu-hero-btn{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:22px 8px;text-align:center;cursor:pointer;transition:all .15s}
+.menu-hero-btn{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:20px 8px;text-align:center;cursor:pointer;transition:all .15s}
 .menu-hero-btn:active{transform:scale(0.96);border-color:var(--ac)}
-.menu-hero-btn .icon{font-size:34px;display:block;margin-bottom:6px}
-.menu-hero-btn b{font-size:16px;display:block}
+.menu-hero-btn .icon{font-size:32px;display:block;margin-bottom:4px}
+.menu-hero-btn b{font-size:15px;display:block}
 
 .row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
 .q{display:flex;align-items:center;gap:6px}
@@ -37,19 +35,19 @@ input.n{width:90px}.tot{font-size:24px;font-weight:800}.mu{color:var(--mu);font-
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#212529;color:#fff;padding:12px 24px;border-radius:30px;display:none;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,0.2);font-weight:600}
 .status-pill{font-size:11px;padding:3px 8px;border-radius:10px;background:#e9ecef;color:#495057}
 .login-box{max-width:360px;margin:40px auto;background:var(--card);border:1px solid var(--bd);padding:24px;border-radius:16px}
-.type-toggle{display:flex;gap:8px;margin:8px 0}.type-btn{flex:1;padding:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;font-size:15px;border-radius:12px;text-align:center}
+.type-toggle{display:flex;gap:6px;margin:8px 0}.type-btn{flex:1;padding:10px 4px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;font-size:13px;border-radius:10px;text-align:center}
 .type-btn.active{border-color:var(--ac);background:rgba(255,107,0,0.1);color:var(--ac)}
 .tag{display:inline-block;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:800;text-transform:uppercase}
 .tag-pickup{background:#e7f5ff;color:#1971c2}
 .tag-delivery{background:#fff3bf;color:#d9480f}
+.tag-online{background:#e3fafc;color:#0b7285}
 .tag-cooking{background:#ffe8cc;color:#d9480f}
 .tag-ready{background:#d3f9d8;color:#2b8a3e}
 .tag-claim{background:#f3f0ff;color:var(--claim);border:1px solid rgba(121,80,242,0.3)}
-.action-btn{padding:10px 14px;border:0;color:#fff;font-weight:800;border-radius:10px;font-size:14px}
+.action-btn{padding:8px 12px;border:0;color:#fff;font-weight:800;border-radius:10px;font-size:13px}
 .sec-hdr{background:rgba(255,107,0,0.08);color:var(--ac);padding:10px 12px;border-radius:10px;font-weight:800;font-size:14px;margin:14px 0 6px}
 .whatsapp-btn{background:#25D366;color:#fff;border:0;padding:14px;font-weight:800;font-size:15px;border-radius:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
 
-/* Customizer Wizard Modal */
 .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:999;display:flex;align-items:flex-end;justify-content:center}
 .modal-sheet{background:var(--card);width:100%;max-width:620px;border-radius:24px 24px 0 0;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 -5px 25px rgba(0,0,0,0.25)}
 .modal-header{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
@@ -63,6 +61,10 @@ input.n{width:90px}.tot{font-size:24px;font-weight:800}.mu{color:var(--mu);font-
 .zus-btn.active{border-color:var(--ac);background:rgba(255,107,0,0.15);color:var(--ac);font-weight:800}
 .zus-btn.addon{border-color:#f59f00}
 .zus-btn.addon.active{background:#f59f00;color:#fff}
+
+.live-split-container{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+@media (max-width: 720px){.live-split-container{grid-template-columns:1fr}}
+.live-column-header{background:var(--card);padding:10px 14px;border-radius:12px;border:1.5px solid var(--bd);font-weight:800;display:flex;justify-content:space-between;align-items:center}
 </style></head>
 <body>
 
@@ -78,9 +80,7 @@ input.n{width:90px}.tot{font-size:24px;font-weight:800}.mu{color:var(--mu);font-
 <div id="toast"></div>
 <div id="wizardModal" style="display:none"></div>
 <div id="editLiveModal" style="display:none"></div>
-<div id="othersModal" style="display:none"></div>
 
-<!-- Firebase SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
@@ -99,19 +99,17 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-// Report stock structure preserved in Malay for WhatsApp report
 const DEFAULT_STOCK_STRUCTURE = [
   {
     title: "🥩 1. PATTY & TELUR & Fries",
     items: [
-      "Patty Burger Ayam", "Patty Burger Daging", "Patty Oblong Ayam", 
-      "Patty Oblong Daging", "Patty Oblong Kambing", "Patty Crispy Original", 
-      "Patty Crispy Hot & Spicy", "Telur Ayam", "Curly Fries", "French Fries"
+      "Patty Burger Ayam", "Patty Burger Daging", "Patty Crispy Original", 
+      "Patty Crispy Hot & Spicy", "Telur Ayam", "Curly Fries", "French Fries", "Ayam Gunting", "Sosej"
     ]
   },
   {
     title: "🍞 2. ROTI & CHEESE",
-    items: ["Roti Burger", "Roti Oblong", "Cheddar Cheese", "Sos Cheese"]
+    items: ["Roti Burger", "Cheddar Cheese", "Sos Cheese"]
   },
   {
     title: "🥬 3. SAYURAN & TOPPING",
@@ -122,7 +120,7 @@ const DEFAULT_STOCK_STRUCTURE = [
     items: [
       "Sos Blackpepper Ramly", "Sos Cili", "Mayonis", "Sos Tiram", 
       "Maggi Seasoning", "Marjerin", "Gula", "Cuka Putih", 
-      "Serbuk Lada Hitam", "Serbuk Lada Putih"
+      "Serbuk Lada Hitam", "Serbuk Lada Putih", "Serbuk Tomyam", "Serbuk Cheese"
     ]
   },
   {
@@ -135,20 +133,19 @@ const DEFAULT_STOCK_STRUCTURE = [
   }
 ];
 
-// Initial default menu
 const defaultData = {
   menu: [
-    {id:'m1', name:'Burger Chicken (Normal)', price:5.50},
-    {id:'m2', name:'Burger Beef (Normal)', price:5.50},
+    {id:'m1', name:'Burger Ayam (Normal)', price:5.50},
+    {id:'m2', name:'Burger Daging (Normal)', price:5.50},
     {id:'m3', name:'Burger Special', price:6.50},
     {id:'m4', name:'Burger Double', price:7.50},
     {id:'m5', name:'Burger Double Special', price:8.50},
     {id:'m6', name:'Burger Pattaya', price:8.00},
     {id:'m7', name:'Burger Pattaya Special', price:11.00},
     {id:'m8', name:'Benjo', price:3.50},
-    {id:'m9', name:'Oblong Ayam', price:8.50},
-    {id:'m10', name:'Oblong Daging', price:9.00},
-    {id:'m11', name:'Oblong Kambing', price:10.50}
+    {id:'m9', name:'Ayam Gunting', price:8.50},
+    {id:'m10', name:'French Fries', price:5.00},
+    {id:'m11', name:'Sosej Gunting', price:5.00}
   ],
   orders: [],
   stockClosing: {}, 
@@ -161,13 +158,10 @@ let unsubscribeFirestore = null;
 let unsubscribeOrders = null;
 let cart = []; 
 let tab = 'order', selDay = null, armed = null;
-let orderCust = '', orderType = 'pickup';
+let orderCust = '', orderType = 'pickup', pickupTime = '';
 let editingLiveOrder = null;
-
-// Wizard State for step-by-step order building
 let activeWizard = null;
 
-// Staff Meal Builder State
 let staffClaimState = {
   staffName: '',
   burgerId: 'sb_ayam',
@@ -187,53 +181,15 @@ const formatDMY = dStr => {
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
 
-// Dynamic lookup of Burger Style prices
 function getBurgerStylePrice(style){
-  if(style === 'special'){
-    const f = S.menu.find(m => m.name.toLowerCase().includes('special') && !m.name.toLowerCase().includes('double') && !m.name.toLowerCase().includes('pattaya') && !m.name.toLowerCase().includes('pataya'));
-    return f ? Number(f.price) : 6.50;
-  }
-  if(style === 'double'){
-    const f = S.menu.find(m => m.name.toLowerCase().includes('double') && !m.name.toLowerCase().includes('special'));
-    return f ? Number(f.price) : 7.50;
-  }
-  if(style === 'double_special'){
-    const f = S.menu.find(m => m.name.toLowerCase().includes('double') && m.name.toLowerCase().includes('special'));
-    return f ? Number(f.price) : 8.50;
-  }
-  if(style === 'pattaya'){
-    const f = S.menu.find(m => (m.name.toLowerCase().includes('pattaya') || m.name.toLowerCase().includes('pataya')) && !m.name.toLowerCase().includes('special'));
-    return f ? Number(f.price) : 8.00;
-  }
-  if(style === 'pattaya_special'){
-    const f = S.menu.find(m => (m.name.toLowerCase().includes('pattaya') || m.name.toLowerCase().includes('pataya')) && m.name.toLowerCase().includes('special'));
-    return f ? Number(f.price) : 11.00;
-  }
-  // Normal burger style
-  const f = S.menu.find(m => m.name.toLowerCase().includes('burger chicken') || m.name.toLowerCase().includes('burger ayam') || m.name.toLowerCase().includes('burger normal'));
-  return f ? Number(f.price) : 5.50;
-}
-
-// Dynamic lookup of Oblong and Benjo base prices from Settings
-function getBaseMenuPrice(type, meat){
-  if(type === 'oblong'){
-    let target = 'oblong daging';
-    if(meat === 'kambing') target = 'oblong kambing';
-    else if(meat === 'ayam') target = 'oblong ayam';
-    
-    const f = S.menu.find(m => m.name.toLowerCase().includes(target));
-    if(f) return Number(f.price);
-    return meat === 'kambing' ? 10.50 : (meat === 'daging' ? 9.00 : 8.50);
-  }
-  if(type === 'benjo'){
-    const f = S.menu.find(m => m.name.toLowerCase().includes('benjo'));
-    if(f) return Number(f.price);
-    return 3.50;
-  }
+  if(style === 'special') return 6.50;
+  if(style === 'double') return 7.50;
+  if(style === 'double_special') return 8.50;
+  if(style === 'pattaya') return 8.00;
+  if(style === 'pattaya_special') return 11.00;
   return 5.50;
 }
 
-// Calculation: Customer Sales vs Staff Claims
 const sum = l => {
   let custCash = 0, custQr = 0, bossClaim = 0, staffAddon = 0, itemsSold = 0;
   l.forEach(o => {
@@ -252,7 +208,6 @@ const sum = l => {
 
   const custSalesTotal = custCash + custQr;
   const grandTotal = custSalesTotal + bossClaim + staffAddon;
-
   return { custCash, custQr, custSalesTotal, bossClaim, staffAddon, grandTotal, n: itemsSold, ordersCount: l.length };
 };
 
@@ -322,7 +277,6 @@ auth.onAuthStateChanged(user => {
       });
       render();
     });
-
   } else {
     if(unsubscribeFirestore) unsubscribeFirestore();
     if(unsubscribeOrders) unsubscribeOrders();
@@ -350,23 +304,70 @@ function delBtn(k,id){
   return `<button class="ghost danger" data-act="del" data-k="${k}" data-id="${id}">${armed==k+id?'Tap again to confirm':'Delete'}</button>`;
 }
 
+function renderRemarksOptions(selected, isDaging, isAyamOrBenjo, customText = ''){
+  return `
+    <div class="zus-section">
+      <div class="zus-section-title">Special Remarks</div>
+      
+      <div class="zus-section-title" style="font-size:11px;color:var(--mu)">Vegetables</div>
+      <div class="zus-options">
+        <button type="button" class="zus-btn ${selected.sayur==='No Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="No Vege">No Vege</button>
+        <button type="button" class="zus-btn ${selected.sayur==='More Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="More Vege">More Vege</button>
+      </div>
+
+      ${isDaging ? `
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Onion (Daging Only)</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${selected.bawang==='No Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="No Onion">No Onion</button>
+          <button type="button" class="zus-btn ${selected.bawang==='Less Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="Less Onion">Less Onion</button>
+          <button type="button" class="zus-btn ${selected.bawang==='More Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="More Onion">More Onion</button>
+        </div>
+      ` : ''}
+
+      ${isAyamOrBenjo ? `
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Coleslaw</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${selected.coleslaw==='No Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="No Coleslaw">No Coleslaw</button>
+          <button type="button" class="zus-btn ${selected.coleslaw==='Less Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="Less Coleslaw">Less Coleslaw</button>
+          <button type="button" class="zus-btn ${selected.coleslaw==='More Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="More Coleslaw">More Coleslaw</button>
+        </div>
+      ` : ''}
+
+      <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Chilli Sauce</div>
+      <div class="zus-options">
+        <button type="button" class="zus-btn ${selected.sosCili==='No Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="No Sos Cili">No Chilli</button>
+        <button type="button" class="zus-btn ${selected.sosCili==='Less Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="Less Sos Cili">Less Chilli</button>
+        <button type="button" class="zus-btn ${selected.sosCili==='More Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="More Sos Cili">More Chilli</button>
+      </div>
+
+      <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Blackpepper Sauce</div>
+      <div class="zus-options">
+        <button type="button" class="zus-btn ${selected.sosBp==='No Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="No Blackpepper Sauce">No BP</button>
+        <button type="button" class="zus-btn ${selected.sosBp==='Less Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="Less Blackpepper Sauce">Less BP</button>
+        <button type="button" class="zus-btn ${selected.sosBp==='More Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="More Blackpepper Sauce">More BP</button>
+      </div>
+
+      <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Mayonnaise</div>
+      <div class="zus-options">
+        <button type="button" class="zus-btn ${selected.mayo==='No Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="No Mayo">No Mayo</button>
+        <button type="button" class="zus-btn ${selected.mayo==='Less Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="Less Mayo">Less Mayo</button>
+        <button type="button" class="zus-btn ${selected.mayo==='More Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="More Mayo">More Mayo</button>
+      </div>
+
+      <input type="text" id="wzCustomText" placeholder="Other notes (e.g. Crispy / Sauce separate)" value="${esc(customText||'')}" style="width:100%;margin-top:10px">
+    </div>
+  `;
+}
+
 // ----------------- STEP-BY-STEP ORDER WIZARD -----------------
 function openWizard(category){
   if(category === 'burger'){
     activeWizard = {
       type: 'burger',
-      meat: 'ayam', // 'ayam' or 'daging'
-      style: 'normal', // 'normal', 'special', 'double', 'double_special', 'pattaya', 'pattaya_special'
+      meat: 'ayam',
+      style: 'normal',
       cheese: false,
       selected: { sayur: '', bawang: '', coleslaw: '', sosCili: '', sosBp: '', mayo: '' },
-      customText: ''
-    };
-  } else if(category === 'oblong'){
-    activeWizard = {
-      type: 'oblong',
-      meat: 'daging', // 'daging', 'ayam', 'kambing'
-      cheese: false,
-      selected: { sayur: '', bawang: '', sosCili: '', sosBp: '', mayo: '' },
       customText: ''
     };
   } else if(category === 'benjo'){
@@ -375,6 +376,40 @@ function openWizard(category){
       extraEggs: 0,
       cheese: false,
       selected: { sayur: '', coleslaw: '', sosCili: '', sosBp: '', mayo: '' },
+      customText: ''
+    };
+  } else if(category === 'snacks'){
+    activeWizard = {
+      type: 'snacks',
+      snackType: 'ayam_gunting',
+      flavour: 'Original',
+      sosejQty: 1
+    };
+  } else if(category === 'combo'){
+    activeWizard = {
+      type: 'combo',
+      comboType: 'combo_a',
+      meat: 'ayam',
+      style: 'normal',
+      flavour: 'Original',
+      extraEggs: 0,
+      cheese: false,
+      selected: { sayur: '', bawang: '', coleslaw: '', sosCili: '', sosBp: '', mayo: '' },
+      customText: ''
+    };
+  } else if(category === 'student_combo'){
+    activeWizard = {
+      type: 'student_combo',
+      studentType: 'student_a',
+      cheese: false,
+      selected: { sayur: '', coleslaw: '', sosCili: '', sosBp: '', mayo: '' },
+      customText: ''
+    };
+  } else if(category === 'others'){
+    activeWizard = {
+      type: 'others',
+      name: '',
+      price: '',
       customText: ''
     };
   }
@@ -388,12 +423,34 @@ function calcWizardPrice(){
   if(activeWizard.type === 'burger'){
     p = getBurgerStylePrice(activeWizard.style);
     if(activeWizard.cheese) p += 2.00;
-  } else if(activeWizard.type === 'oblong'){
-    p = getBaseMenuPrice('oblong', activeWizard.meat);
-    if(activeWizard.cheese) p += 2.00;
   } else if(activeWizard.type === 'benjo'){
-    p = getBaseMenuPrice('benjo') + (activeWizard.extraEggs * 1.00);
+    p = 3.50 + (activeWizard.extraEggs * 1.00);
     if(activeWizard.cheese) p += 2.00;
+  } else if(activeWizard.type === 'snacks'){
+    if(activeWizard.snackType === 'ayam_gunting') p = 8.50;
+    else if(activeWizard.snackType === 'fries') p = 5.00;
+    else if(activeWizard.snackType === 'sosej_gunting') p = (activeWizard.sosejQty || 1) * 5.00;
+  } else if(activeWizard.type === 'combo'){
+    if(activeWizard.comboType === 'combo_a'){
+      p = 10.90;
+      if(activeWizard.cheese) p += 2.00;
+    } else if(activeWizard.comboType === 'combo_b'){
+      p = 8.90 + (activeWizard.extraEggs * 1.00);
+      if(activeWizard.cheese) p += 2.00;
+    } else if(activeWizard.comboType === 'combo_c'){
+      p = 12.90;
+    } else if(activeWizard.comboType === 'combo_d'){
+      p = getBurgerStylePrice(activeWizard.style) + 2.00;
+      if(activeWizard.cheese) p += 2.00;
+    } else if(activeWizard.comboType === 'combo_e'){
+      p = getBurgerStylePrice(activeWizard.style) + 3.00;
+      if(activeWizard.cheese) p += 2.00;
+    }
+  } else if(activeWizard.type === 'student_combo'){
+    p = 5.00;
+    if(activeWizard.cheese) p += 2.00;
+  } else if(activeWizard.type === 'others'){
+    p = parseFloat(activeWizard.price) || 0;
   }
   return p;
 }
@@ -402,7 +459,6 @@ function renderWizardModal(){
   const modalBox = $('wizardModal');
   if(!activeWizard){ modalBox.style.display = 'none'; modalBox.innerHTML = ''; return; }
 
-  // Preserve scroll position
   const existingBody = modalBox.querySelector('.modal-body');
   const savedScrollTop = existingBody ? existingBody.scrollTop : 0;
 
@@ -410,40 +466,29 @@ function renderWizardModal(){
   let title = "Customize Item";
   let bodyHtml = "";
 
+  // 1. BURGER WIZARD
   if(activeWizard.type === 'burger'){
-    title = "🍔 Burger Wizard";
+    title = "🍔 Burger Menu";
     const isDaging = activeWizard.meat === 'daging';
 
     bodyHtml = `
       <div class="zus-section">
         <div class="zus-section-title">Step 1: Choose Meat</div>
         <div class="zus-options">
-          <button type="button" class="zus-btn ${activeWizard.meat==='ayam'?'active':''}" data-act="wz_meat" data-val="ayam">🍗 Chicken</button>
-          <button type="button" class="zus-btn ${activeWizard.meat==='daging'?'active':''}" data-act="wz_meat" data-val="daging">🥩 Beef</button>
+          <button type="button" class="zus-btn ${activeWizard.meat==='ayam'?'active':''}" data-act="wz_meat" data-val="ayam">🍗 Ayam</button>
+          <button type="button" class="zus-btn ${activeWizard.meat==='daging'?'active':''}" data-act="wz_meat" data-val="daging">🥩 Daging</button>
         </div>
       </div>
 
       <div class="zus-section">
         <div class="zus-section-title">Step 2: Choose Style (Fixed Price)</div>
         <div class="zus-options">
-          <button type="button" class="zus-btn ${activeWizard.style==='normal'?'active':''}" data-act="wz_set_style" data-val="normal">
-            Normal (${money(getBurgerStylePrice('normal'))})
-          </button>
-          <button type="button" class="zus-btn ${activeWizard.style==='special'?'active':''}" data-act="wz_set_style" data-val="special">
-            Special (${money(getBurgerStylePrice('special'))})
-          </button>
-          <button type="button" class="zus-btn ${activeWizard.style==='double'?'active':''}" data-act="wz_set_style" data-val="double">
-            Double (${money(getBurgerStylePrice('double'))})
-          </button>
-          <button type="button" class="zus-btn ${activeWizard.style==='double_special'?'active':''}" data-act="wz_set_style" data-val="double_special">
-            Double Special (${money(getBurgerStylePrice('double_special'))})
-          </button>
-          <button type="button" class="zus-btn ${activeWizard.style==='pattaya'?'active':''}" data-act="wz_set_style" data-val="pattaya">
-            Pattaya (${money(getBurgerStylePrice('pattaya'))})
-          </button>
-          <button type="button" class="zus-btn ${activeWizard.style==='pattaya_special'?'active':''}" data-act="wz_set_style" data-val="pattaya_special">
-            Pattaya Special (${money(getBurgerStylePrice('pattaya_special'))})
-          </button>
+          <button type="button" class="zus-btn ${activeWizard.style==='normal'?'active':''}" data-act="wz_set_style" data-val="normal">Normal (RM 5.50)</button>
+          <button type="button" class="zus-btn ${activeWizard.style==='special'?'active':''}" data-act="wz_set_style" data-val="special">Special (RM 6.50)</button>
+          <button type="button" class="zus-btn ${activeWizard.style==='double'?'active':''}" data-act="wz_set_style" data-val="double">Double (RM 7.50)</button>
+          <button type="button" class="zus-btn ${activeWizard.style==='double_special'?'active':''}" data-act="wz_set_style" data-val="double_special">Double Special (RM 8.50)</button>
+          <button type="button" class="zus-btn ${activeWizard.style==='pattaya'?'active':''}" data-act="wz_set_style" data-val="pattaya">Pattaya (RM 8.00)</button>
+          <button type="button" class="zus-btn ${activeWizard.style==='pattaya_special'?'active':''}" data-act="wz_set_style" data-val="pattaya_special">Pattaya Special (RM 11.00)</button>
         </div>
       </div>
 
@@ -454,124 +499,17 @@ function renderWizardModal(){
         </div>
       </div>
 
-      <div class="zus-section">
-        <div class="zus-section-title">Special Remarks</div>
-        
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:6px">Vegetables</div>
-        <div class="zus-options">
-          <button type="button" class="zus-btn ${activeWizard.selected.sayur==='No Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="No Vege">No Vege</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sayur==='More Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="More Vege">More Vege</button>
-        </div>
-
-        ${isDaging ? `
-          <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Onion (Beef Only)</div>
-          <div class="zus-options">
-            <button type="button" class="zus-btn ${activeWizard.selected.bawang==='No Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="No Onion">No Onion</button>
-            <button type="button" class="zus-btn ${activeWizard.selected.bawang==='Less Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="Less Onion">Less Onion</button>
-            <button type="button" class="zus-btn ${activeWizard.selected.bawang==='More Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="More Onion">More Onion</button>
-          </div>
-        ` : `
-          <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Coleslaw (Chicken Only)</div>
-          <div class="zus-options">
-            <button type="button" class="zus-btn ${activeWizard.selected.coleslaw==='No Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="No Coleslaw">No Coleslaw</button>
-            <button type="button" class="zus-btn ${activeWizard.selected.coleslaw==='Less Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="Less Coleslaw">Less Coleslaw</button>
-            <button type="button" class="zus-btn ${activeWizard.selected.coleslaw==='More Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="More Coleslaw">More Coleslaw</button>
-          </div>
-        `}
-
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Chilli Sauce</div>
-        <div class="zus-options">
-          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='No Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="No Sos Cili">No Chilli</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='Less Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="Less Sos Cili">Less Chilli</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='More Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="More Sos Cili">More Chilli</button>
-        </div>
-
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Blackpepper Sauce</div>
-        <div class="zus-options">
-          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='No Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="No Blackpepper Sauce">No BP</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='Less Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="Less Blackpepper Sauce">Less BP</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='More Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="More Blackpepper Sauce">More BP</button>
-        </div>
-
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Mayonnaise</div>
-        <div class="zus-options">
-          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='No Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="No Mayo">No Mayo</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='Less Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="Less Mayo">Less Mayo</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='More Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="More Mayo">More Mayo</button>
-        </div>
-
-        <input type="text" id="wzCustomText" placeholder="Other notes (e.g. Crispy / Sauce separate)" value="${esc(activeWizard.customText||'')}" style="width:100%;margin-top:10px">
-      </div>
+      ${renderRemarksOptions(activeWizard.selected, isDaging, !isDaging, activeWizard.customText)}
     `;
-  } else if(activeWizard.type === 'oblong'){
-    title = "🥖 Oblong Wizard";
-    bodyHtml = `
-      <div class="zus-section">
-        <div class="zus-section-title">Step 1: Choose Meat</div>
-        <div class="zus-options">
-          <button type="button" class="zus-btn ${activeWizard.meat==='daging'?'active':''}" data-act="wz_meat" data-val="daging">🥩 Beef</button>
-          <button type="button" class="zus-btn ${activeWizard.meat==='ayam'?'active':''}" data-act="wz_meat" data-val="ayam">🍗 Chicken</button>
-          <button type="button" class="zus-btn ${activeWizard.meat==='kambing'?'active':''}" data-act="wz_meat" data-val="kambing">🐐 Lamb</button>
-        </div>
-      </div>
-
-      <div class="zus-section">
-        <div class="zus-section-title">Step 2: Add-on Cheese</div>
-        <div class="zus-options">
-          <button type="button" class="zus-btn addon ${activeWizard.cheese?'active':''}" data-act="wz_cheese">🧀 Cheese (+RM 2.00)</button>
-        </div>
-      </div>
-
-      <div class="zus-section">
-        <div class="zus-section-title">Special Remarks</div>
-        
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:6px">Vegetables</div>
-        <div class="zus-options" style="margin-bottom:8px">
-          <button type="button" class="zus-btn ${activeWizard.selected.sayur==='No Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="No Vege">No Vege</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sayur==='More Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="More Vege">More Vege</button>
-        </div>
-
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Onion</div>
-        <div class="zus-options" style="margin-bottom:8px">
-          <button type="button" class="zus-btn ${activeWizard.selected.bawang==='No Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="No Onion">No Onion</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.bawang==='Less Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="Less Onion">Less Onion</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.bawang==='More Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="More Onion">More Onion</button>
-        </div>
-
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Chilli Sauce</div>
-        <div class="zus-options" style="margin-bottom:8px">
-          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='No Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="No Sos Cili">No Chilli</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='Less Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="Less Sos Cili">Less Chilli</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='More Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="More Sos Cili">More Chilli</button>
-        </div>
-
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Blackpepper Sauce</div>
-        <div class="zus-options" style="margin-bottom:8px">
-          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='No Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="No Blackpepper Sauce">No BP</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='Less Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="Less Blackpepper Sauce">Less BP</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='More Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="More Blackpepper Sauce">More BP</button>
-        </div>
-
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Mayonnaise</div>
-        <div class="zus-options">
-          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='No Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="No Mayo">No Mayo</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='Less Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="Less Mayo">Less Mayo</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='More Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="More Mayo">More Mayo</button>
-        </div>
-
-        <input type="text" id="wzCustomText" placeholder="Other notes" value="${esc(activeWizard.customText||'')}" style="width:100%;margin-top:10px">
-      </div>
-    `;
-  } else if(activeWizard.type === 'benjo'){
-    title = "🍳 Benjo Wizard";
+  }
+  // 2. BENJO WIZARD
+  else if(activeWizard.type === 'benjo'){
+    title = "🍳 Benjo Menu";
     bodyHtml = `
       <div class="zus-section">
         <div class="zus-section-title">Step 1: Eggs</div>
         <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:12px;margin:0">
-          <div>
-            <b>Benjo (Standard)</b>
-            <div class="mu">Includes 1 egg (${money(getBaseMenuPrice('benjo'))})</div>
-          </div>
+          <div><b>Benjo (Standard)</b><div class="mu">RM 3.50 (1 Egg)</div></div>
           <div class="q">
             <span style="font-size:13px;font-weight:700">Add Egg (+RM1):</span>
             <button type="button" class="sm" data-act="wz_egg_dec">−</button>
@@ -588,44 +526,173 @@ function renderWizardModal(){
         </div>
       </div>
 
+      ${renderRemarksOptions(activeWizard.selected, false, true, activeWizard.customText)}
+    `;
+  }
+  // 3. SNACKS WIZARD (TOMYAM & CHEESE SEPARATED)
+  else if(activeWizard.type === 'snacks'){
+    title = "🍗 Snacks Menu";
+    bodyHtml = `
       <div class="zus-section">
-        <div class="zus-section-title">Special Remarks</div>
-        
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:6px">Vegetables</div>
-        <div class="zus-options" style="margin-bottom:8px">
-          <button type="button" class="zus-btn ${activeWizard.selected.sayur==='No Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="No Vege">No Vege</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sayur==='More Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="More Vege">More Vege</button>
-        </div>
-
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Coleslaw</div>
-        <div class="zus-options" style="margin-bottom:8px">
-          <button type="button" class="zus-btn ${activeWizard.selected.coleslaw==='No Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="No Coleslaw">No Coleslaw</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.coleslaw==='Less Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="Less Coleslaw">Less Coleslaw</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.coleslaw==='More Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="More Coleslaw">More Coleslaw</button>
-        </div>
-
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Chilli Sauce</div>
-        <div class="zus-options" style="margin-bottom:8px">
-          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='No Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="No Sos Cili">No Chilli</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='Less Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="Less Sos Cili">Less Chilli</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sosCili==='More Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="More Sos Cili">More Chilli</button>
-        </div>
-
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Blackpepper Sauce</div>
-        <div class="zus-options" style="margin-bottom:8px">
-          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='No Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="No Blackpepper Sauce">No BP</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='Less Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="Less Blackpepper Sauce">Less BP</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.sosBp==='More Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="More Blackpepper Sauce">More BP</button>
-        </div>
-
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Mayonnaise</div>
+        <div class="zus-section-title">Select Snack</div>
         <div class="zus-options">
-          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='No Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="No Mayo">No Mayo</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='Less Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="Less Mayo">Less Mayo</button>
-          <button type="button" class="zus-btn ${activeWizard.selected.mayo==='More Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="More Mayo">More Mayo</button>
+          <button type="button" class="zus-btn ${activeWizard.snackType==='ayam_gunting'?'active':''}" data-act="wz_snack_type" data-val="ayam_gunting">🍗 Ayam Gunting (RM 8.50)</button>
+          <button type="button" class="zus-btn ${activeWizard.snackType==='fries'?'active':''}" data-act="wz_snack_type" data-val="fries">🍟 French Fries (RM 5.00)</button>
+          <button type="button" class="zus-btn ${activeWizard.snackType==='sosej_gunting'?'active':''}" data-act="wz_snack_type" data-val="sosej_gunting">🌭 Sosej Gunting (RM 5/pcs)</button>
         </div>
+      </div>
 
-        <input type="text" id="wzCustomText" placeholder="Other notes" value="${esc(activeWizard.customText||'')}" style="width:100%;margin-top:10px">
+      ${activeWizard.snackType === 'ayam_gunting' ? `
+        <div class="zus-section">
+          <div class="zus-section-title">Choose Flavour (Pick 1)</div>
+          <div class="zus-options">
+            <button type="button" class="zus-btn ${activeWizard.flavour==='Original'?'active':''}" data-act="wz_flavour" data-val="Original">Original</button>
+            <button type="button" class="zus-btn ${activeWizard.flavour==='Spicy'?'active':''}" data-act="wz_flavour" data-val="Spicy">Spicy</button>
+            <button type="button" class="zus-btn ${activeWizard.flavour==='Tomyam'?'active':''}" data-act="wz_flavour" data-val="Tomyam">Tomyam</button>
+            <button type="button" class="zus-btn ${activeWizard.flavour==='Cheese'?'active':''}" data-act="wz_flavour" data-val="Cheese">Cheese</button>
+          </div>
+        </div>
+      ` : ''}
+
+      ${activeWizard.snackType === 'sosej_gunting' ? `
+        <div class="zus-section">
+          <div class="zus-section-title">Quantity (RM 5.00 each)</div>
+          <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:12px;margin:0">
+            <b>Sosej Gunting</b>
+            <div class="q">
+              <button type="button" class="sm" data-act="wz_sosej_dec">−</button>
+              <b style="min-width:28px;text-align:center">${activeWizard.sosejQty || 1} pcs</b>
+              <button type="button" class="sm" data-act="wz_sosej_inc">+</button>
+            </div>
+          </div>
+        </div>
+      ` : ''}
+    `;
+  }
+  // 4. COMBOS WIZARD (WITH FULL REMARKS ON ALL BURGERS)
+  else if(activeWizard.type === 'combo'){
+    title = "🥤 Combo Meals";
+    const isDaging = activeWizard.meat === 'daging';
+
+    bodyHtml = `
+      <div class="zus-section">
+        <div class="zus-section-title">Choose Combo Package</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${activeWizard.comboType==='combo_a'?'active':''}" data-act="wz_combo_type" data-val="combo_a">Combo A (RM 10.90)<br><span style="font-size:11px;color:var(--mu)">Burger + Fries + Coke</span></button>
+          <button type="button" class="zus-btn ${activeWizard.comboType==='combo_b'?'active':''}" data-act="wz_combo_type" data-val="combo_b">Combo B (RM 8.90)<br><span style="font-size:11px;color:var(--mu)">Benjo + Fries + Coke</span></button>
+          <button type="button" class="zus-btn ${activeWizard.comboType==='combo_c'?'active':''}" data-act="wz_combo_type" data-val="combo_c">Combo C (RM 12.90)<br><span style="font-size:11px;color:var(--mu)">Ayam Gunting + Fries + Coke</span></button>
+          <button type="button" class="zus-btn ${activeWizard.comboType==='combo_d'?'active':''}" data-act="wz_combo_type" data-val="combo_d">Combo D (+RM 2)<br><span style="font-size:11px;color:var(--mu)">Any Burger + Coke</span></button>
+          <button type="button" class="zus-btn ${activeWizard.comboType==='combo_e'?'active':''}" data-act="wz_combo_type" data-val="combo_e">Combo E (+RM 3)<br><span style="font-size:11px;color:var(--mu)">Any Burger + Fries</span></button>
+        </div>
+      </div>
+
+      ${activeWizard.comboType === 'combo_a' ? `
+        <div class="zus-section">
+          <div class="zus-section-title">Pick Burger Meat</div>
+          <div class="zus-options">
+            <button type="button" class="zus-btn ${activeWizard.meat==='ayam'?'active':''}" data-act="wz_meat" data-val="ayam">🍗 Ayam</button>
+            <button type="button" class="zus-btn ${activeWizard.meat==='daging'?'active':''}" data-act="wz_meat" data-val="daging">🥩 Daging</button>
+          </div>
+          <div style="margin-top:8px">
+            <button type="button" class="zus-btn addon ${activeWizard.cheese?'active':''}" data-act="wz_cheese">🧀 Add Cheese (+RM 2.00)</button>
+          </div>
+        </div>
+        ${renderRemarksOptions(activeWizard.selected, isDaging, !isDaging, activeWizard.customText)}
+      ` : ''}
+
+      ${activeWizard.comboType === 'combo_b' ? `
+        <div class="zus-section">
+          <div class="zus-section-title">Benjo Eggs &amp; Cheese</div>
+          <div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:12px;margin:0">
+            <div><b>Benjo (Standard 1 Egg)</b></div>
+            <div class="q">
+              <span style="font-size:13px;font-weight:700">Add Egg (+RM1):</span>
+              <button type="button" class="sm" data-act="wz_egg_dec">−</button>
+              <b style="min-width:24px;text-align:center">${activeWizard.extraEggs}</b>
+              <button type="button" class="sm" data-act="wz_egg_inc">+</button>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <button type="button" class="zus-btn addon ${activeWizard.cheese?'active':''}" data-act="wz_cheese">🧀 Add Cheese (+RM 2.00)</button>
+          </div>
+        </div>
+        ${renderRemarksOptions(activeWizard.selected, false, true, activeWizard.customText)}
+      ` : ''}
+
+      ${activeWizard.comboType === 'combo_c' ? `
+        <div class="zus-section">
+          <div class="zus-section-title">Pick Flavour for Ayam Gunting</div>
+          <div class="zus-options">
+            <button type="button" class="zus-btn ${activeWizard.flavour==='Original'?'active':''}" data-act="wz_flavour" data-val="Original">Original</button>
+            <button type="button" class="zus-btn ${activeWizard.flavour==='Spicy'?'active':''}" data-act="wz_flavour" data-val="Spicy">Spicy</button>
+            <button type="button" class="zus-btn ${activeWizard.flavour==='Tomyam'?'active':''}" data-act="wz_flavour" data-val="Tomyam">Tomyam</button>
+            <button type="button" class="zus-btn ${activeWizard.flavour==='Cheese'?'active':''}" data-act="wz_flavour" data-val="Cheese">Cheese</button>
+          </div>
+        </div>
+      ` : ''}
+
+      ${(activeWizard.comboType === 'combo_d' || activeWizard.comboType === 'combo_e') ? `
+        <div class="zus-section">
+          <div class="zus-section-title">Pick Meat</div>
+          <div class="zus-options">
+            <button type="button" class="zus-btn ${activeWizard.meat==='ayam'?'active':''}" data-act="wz_meat" data-val="ayam">🍗 Ayam</button>
+            <button type="button" class="zus-btn ${activeWizard.meat==='daging'?'active':''}" data-act="wz_meat" data-val="daging">🥩 Daging</button>
+          </div>
+          <div class="zus-section-title" style="margin-top:10px">Pick Style</div>
+          <div class="zus-options">
+            <button type="button" class="zus-btn ${activeWizard.style==='normal'?'active':''}" data-act="wz_set_style" data-val="normal">Normal</button>
+            <button type="button" class="zus-btn ${activeWizard.style==='special'?'active':''}" data-act="wz_set_style" data-val="special">Special</button>
+            <button type="button" class="zus-btn ${activeWizard.style==='double'?'active':''}" data-act="wz_set_style" data-val="double">Double</button>
+            <button type="button" class="zus-btn ${activeWizard.style==='double_special'?'active':''}" data-act="wz_set_style" data-val="double_special">Double Special</button>
+            <button type="button" class="zus-btn ${activeWizard.style==='pattaya'?'active':''}" data-act="wz_set_style" data-val="pattaya">Pattaya</button>
+            <button type="button" class="zus-btn ${activeWizard.style==='pattaya_special'?'active':''}" data-act="wz_set_style" data-val="pattaya_special">Pattaya Special</button>
+          </div>
+          <div style="margin-top:8px">
+            <button type="button" class="zus-btn addon ${activeWizard.cheese?'active':''}" data-act="wz_cheese">🧀 Add Cheese (+RM 2.00)</button>
+          </div>
+        </div>
+        ${renderRemarksOptions(activeWizard.selected, isDaging, !isDaging, activeWizard.customText)}
+      ` : ''}
+    `;
+  }
+  // 5. STUDENT COMBO WIZARD
+  else if(activeWizard.type === 'student_combo'){
+    title = "🎓 Student Combo (RM 5.00)";
+    bodyHtml = `
+      <div class="zus-section">
+        <div class="zus-section-title">Choose Student Package</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${activeWizard.studentType==='student_a'?'active':''}" data-act="wz_student_type" data-val="student_a">
+            Combo A (RM 5.00)<br><span style="font-size:12px;color:var(--mu)">🍟 Fries + 🥤 Coke</span>
+          </button>
+          <button type="button" class="zus-btn ${activeWizard.studentType==='student_b'?'active':''}" data-act="wz_student_type" data-val="student_b">
+            Combo B (RM 5.00)<br><span style="font-size:12px;color:var(--mu)">🍳 Benjo + 🥤 Coke</span>
+          </button>
+        </div>
+      </div>
+
+      ${activeWizard.studentType === 'student_b' ? `
+        <div class="zus-section">
+          <div class="zus-section-title">Add Cheese</div>
+          <button type="button" class="zus-btn addon ${activeWizard.cheese?'active':''}" data-act="wz_cheese">🧀 Add Cheese (+RM 2.00)</button>
+        </div>
+        ${renderRemarksOptions(activeWizard.selected, false, true, activeWizard.customText)}
+      ` : ''}
+    `;
+  }
+  // 6. OTHERS WIZARD
+  else if(activeWizard.type === 'others'){
+    title = "📝 Custom / Off-Menu Order";
+    bodyHtml = `
+      <div class="zus-section">
+        <label style="font-weight:700">Item Name:</label>
+        <input id="wzOtherName" placeholder="e.g. Nasi Goreng / Triple Burger / Air Teh" value="${esc(activeWizard.name||'')}" style="margin:6px 0 14px">
+
+        <label style="font-weight:700">Price (RM):</label>
+        <input id="wzOtherPrice" type="number" step="0.10" inputmode="decimal" placeholder="e.g. 12.50" value="${esc(activeWizard.price||'')}" style="margin:6px 0 14px">
+
+        <label style="font-weight:700">Special Remarks (Optional):</label>
+        <input id="wzOtherNotes" placeholder="e.g. Extra pedas / bungkus asing" value="${esc(activeWizard.customText||'')}" style="margin:6px 0 6px">
       </div>
     `;
   }
@@ -636,7 +703,7 @@ function renderWizardModal(){
       <div class="modal-header">
         <div>
           <b style="font-size:17px">${title}</b>
-          <div class="mu" style="font-size:12px">Choose your options &amp; remarks</div>
+          <div class="mu" style="font-size:12px">Choose options &amp; remarks</div>
         </div>
         <button type="button" class="ghost" data-act="close_wizard" style="padding:6px 12px;font-size:18px;font-weight:bold">✕</button>
       </div>
@@ -654,62 +721,21 @@ function renderWizardModal(){
   </div>`;
   modalBox.style.display = 'block';
 
-  // Restore exact scroll position
   const newBody = modalBox.querySelector('.modal-body');
-  if(newBody && savedScrollTop > 0){
-    newBody.scrollTop = savedScrollTop;
-  }
+  if(newBody && savedScrollTop > 0) newBody.scrollTop = savedScrollTop;
 
   const txt = $('wzCustomText');
   if(txt){
     txt.addEventListener('keydown', e => { if(e.key === 'Enter') e.preventDefault(); });
     txt.addEventListener('input', e => { if(activeWizard) activeWizard.customText = e.target.value; });
   }
+  const oName = $('wzOtherName'), oPrice = $('wzOtherPrice'), oNotes = $('wzOtherNotes');
+  if(oName) oName.addEventListener('input', e => { if(activeWizard) activeWizard.name = e.target.value; });
+  if(oPrice) oPrice.addEventListener('input', e => { if(activeWizard) activeWizard.price = e.target.value; });
+  if(oNotes) oNotes.addEventListener('input', e => { if(activeWizard) activeWizard.customText = e.target.value; });
 }
 
-// ----------------- OTHERS (CUSTOM ORDER) MODAL -----------------
-function renderOthersModal(show = true){
-  const modalBox = $('othersModal');
-  if(!show){ modalBox.style.display = 'none'; modalBox.innerHTML = ''; return; }
-
-  modalBox.innerHTML = `
-  <div class="modal-overlay" id="othersOverlay">
-    <div class="modal-sheet" id="othersSheet">
-      <div class="modal-header">
-        <div>
-          <b style="font-size:17px">📝 Custom / Unexpected Order</b>
-          <div class="mu" style="font-size:12px">Enter custom item name &amp; price</div>
-        </div>
-        <button type="button" class="ghost" data-act="close_others_modal" style="padding:6px 12px;font-size:18px;font-weight:bold">✕</button>
-      </div>
-
-      <div class="modal-body">
-        <label style="font-weight:700">Item Name:</label>
-        <input id="customOrderName" placeholder="e.g. Triple Burger / Nasi Goreng / Extra Roti" style="margin:6px 0 14px">
-
-        <label style="font-weight:700">Price (RM):</label>
-        <input id="customOrderPrice" type="number" step="0.10" inputmode="decimal" placeholder="e.g. 12.50" style="margin:6px 0 14px">
-
-        <label style="font-weight:700">Special Remarks / Notes (Optional):</label>
-        <input id="customOrderNotes" placeholder="e.g. Extra pedas / bungkus asing" style="margin:6px 0 6px">
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="big" style="background:var(--ac);width:100%" data-act="confirm_others_order">
-          Add Custom Item to Order
-        </button>
-      </div>
-    </div>
-  </div>`;
-  modalBox.style.display = 'block';
-
-  ['customOrderName', 'customOrderPrice', 'customOrderNotes'].forEach(id => {
-    const el = $(id);
-    if(el) el.addEventListener('keydown', e => { if(e.key === 'Enter') e.preventDefault(); });
-  });
-}
-
-// ----------------- 1. ORDER VIEW (MENU HEROES + OTHERS) -----------------
+// ----------------- 1. ORDER VIEW -----------------
 function vOrder(){
   let total = 0;
 
@@ -748,19 +774,29 @@ function vOrder(){
     <div class="menu-hero-btn" data-act="start_wizard" data-val="burger">
       <span class="icon">🍔</span>
       <b>Burger</b>
-      <span class="mu" style="font-size:12px">Chicken / Beef</span>
-    </div>
-    <div class="menu-hero-btn" data-act="start_wizard" data-val="oblong">
-      <span class="icon">🥖</span>
-      <b>Oblong</b>
-      <span class="mu" style="font-size:12px">Beef / Chicken / Lamb</span>
+      <span class="mu" style="font-size:12px">Ayam / Daging</span>
     </div>
     <div class="menu-hero-btn" data-act="start_wizard" data-val="benjo">
       <span class="icon">🍳</span>
       <b>Benjo</b>
       <span class="mu" style="font-size:12px">Egg Burger</span>
     </div>
-    <div class="menu-hero-btn" data-act="open_others_modal">
+    <div class="menu-hero-btn" data-act="start_wizard" data-val="snacks">
+      <span class="icon">🍗</span>
+      <b>Snacks</b>
+      <span class="mu" style="font-size:12px">Ayam Gunting / Fries</span>
+    </div>
+    <div class="menu-hero-btn" data-act="start_wizard" data-val="combo">
+      <span class="icon">🥤</span>
+      <b>Combos</b>
+      <span class="mu" style="font-size:12px">Burger + Fries + Drink</span>
+    </div>
+    <div class="menu-hero-btn" data-act="start_wizard" data-val="student_combo">
+      <span class="icon">🎓</span>
+      <b>Student Combo</b>
+      <span class="mu" style="font-size:12px">RM 5.00 Meals</span>
+    </div>
+    <div class="menu-hero-btn" data-act="start_wizard" data-val="others">
       <span class="icon">📝</span>
       <b>Others</b>
       <span class="mu" style="font-size:12px">Custom Item &amp; Price</span>
@@ -770,12 +806,21 @@ function vOrder(){
   <h2>Current Order</h2>
   <div class="card">
     <input id="custNameInput" placeholder="Customer Name / Table #" value="${esc(orderCust)}" style="width:100%" data-ch="cust">
-    <div class="type-toggle">
-      <button class="type-btn ${orderType=='pickup'?'active':''}" data-act="settype" data-type="pickup">🛍️ Walk-in Pickup</button>
-      <button class="type-btn ${orderType=='delivery'?'active':''}" data-act="settype" data-type="delivery">🛵 Delivery</button>
-    </div>
     
-    <div>${lines || '<p class="mu" style="margin:12px 0">Tap Burger, Oblong, Benjo, or Others above to begin.</p>'}</div>
+    <div class="type-toggle">
+      <button class="type-btn ${orderType=='pickup'?'active':''}" data-act="settype" data-val="pickup">🛍️ Walk-in</button>
+      <button class="type-btn ${orderType=='delivery'?'active':''}" data-act="settype" data-val="delivery">🛵 Delivery</button>
+      <button class="type-btn ${orderType=='online'?'active':''}" data-act="settype" data-val="online">🌐 Online Order</button>
+    </div>
+
+    ${orderType === 'online' ? `
+      <div style="background:rgba(11,114,133,0.08);padding:10px 12px;border-radius:10px;margin:8px 0;border:1px solid #0b7285">
+        <label style="font-weight:700;font-size:13px;color:#0b7285">⏰ Pickup Time Requested by Customer:</label>
+        <input id="pickupTimeInput" placeholder="e.g. 8:30 PM / 15 mins" value="${esc(pickupTime)}" style="width:100%;margin-top:4px" data-ch="pickup_time">
+      </div>
+    ` : ''}
+    
+    <div>${lines || '<p class="mu" style="margin:12px 0">Tap any menu above to add items.</p>'}</div>
     
     <div class="row" style="margin-top:12px;padding-top:10px;border-top:2px dashed var(--bd)">
       <span>Total</span>
@@ -790,7 +835,7 @@ function vOrder(){
   </div>`;
 }
 
-// ----------------- 2. LIVE KITCHEN -----------------
+// ----------------- 2. LIVE KITCHEN (SPLIT COLUMNS) -----------------
 function vLive(){
   const todayKey = dkey(Date.now());
   const activeOrders = S.orders.filter(o => dkey(o.t) == todayKey && o.status != 'completed').sort((a,b) => a.t - b.t);
@@ -803,29 +848,26 @@ function vLive(){
     </div>`;
   }
 
-  return `
-  <h2>Live Orders (${activeOrders.length})</h2>
-  ${activeOrders.map(o => {
+  const walkinOrders = activeOrders.filter(o => o.type === 'pickup' && o.pay !== 'claim');
+  const onlineAndDelivery = activeOrders.filter(o => o.type === 'delivery' || o.type === 'online' || o.type === 'staff_meal' || o.pay === 'claim');
+
+  function renderOrderCard(o){
     const isStaffClaim = (o.pay === 'claim' || o.type === 'staff_meal');
     const isDelivery = (o.type === 'delivery');
-    const isOnline = o.cust && o.cust.includes('(');
+    const isOnline = (o.type === 'online');
     const statusText = o.status == 'cooking' ? '🍳 Cooking' : (o.status == 'ready' ? '✅ Ready' : 'Done');
     const statusClass = o.status == 'cooking' ? 'tag-cooking' : 'tag-ready';
 
     let typeTag = `<span class="tag tag-pickup">🛍️ Walk-in</span>`;
-    if(isStaffClaim){
-      typeTag = `<span class="tag tag-claim">🎁 Staff Meal</span>`;
-    } else if(isDelivery){
-      typeTag = `<span class="tag tag-delivery">🛵 Delivery</span>`;
-    } else if(isOnline){
-      typeTag = `<span class="tag tag-delivery">🌐 Online</span>`;
-    }
+    if(isStaffClaim) typeTag = `<span class="tag tag-claim">🎁 Staff Meal</span>`;
+    else if(isOnline) typeTag = `<span class="tag tag-online">🌐 Online</span>`;
+    else if(isDelivery) typeTag = `<span class="tag tag-delivery">🛵 Delivery</span>`;
 
     return `
-    <div class="card" style="border-left:6px solid ${isStaffClaim?'var(--claim)':(isDelivery?'var(--warn)':(o.status=='cooking'?'var(--ac)':'var(--ok)'))}">
+    <div class="card" style="border-left:6px solid ${isStaffClaim?'var(--claim)':(isDelivery?'var(--warn)':(isOnline?'#0b7285':(o.status=='cooking'?'var(--ac)':'var(--ok)')))}">
       <div class="row">
         <div>
-          <b style="font-size:16px">${esc(o.cust || 'Walk-in')}</b>
+          <b style="font-size:16px">${esc(o.cust || 'Customer')}</b>
           <div class="mu" style="font-size:12px;margin-top:2px">${new Date(o.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · ${money(o.total)} · 
             <span style="font-weight:800;color:${isStaffClaim?'var(--claim)':(o.pay=='cash'?'var(--ok)':'var(--blue)')}">
               ${isStaffClaim ? 'Staff Claim' : (o.pay=='cash'?'Cash':'QR')}
@@ -837,24 +879,48 @@ function vLive(){
           <span class="tag ${statusClass}">${statusText}</span>
         </div>
       </div>
+
+      ${o.pickupTime ? `
+        <div style="background:#e3fafc;color:#0b7285;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:700;margin:6px 0">
+          ⏰ Pickup Time: ${esc(o.pickupTime)}
+        </div>
+      ` : ''}
       
-      <div style="background:var(--bg);padding:10px 12px;border-radius:10px;margin:10px 0;font-size:14px">
+      <div style="background:var(--bg);padding:8px 10px;border-radius:10px;margin:8px 0;font-size:14px">
         ${(o.items || []).map(i => `
-          <div style="margin-bottom:6px">
+          <div style="margin-bottom:4px">
             <b>${i.q || 1}× ${esc(i.n)}</b>
             ${i.note ? `<div style="color:#d9480f;font-weight:700;font-size:13px;margin-left:14px">• ${esc(i.note)}</div>` : ''}
           </div>
         `).join('')}
       </div>
 
-      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end;align-items:center;flex-wrap:wrap">
-        <button class="ghost" style="padding:8px 12px;font-size:13px" data-act="open_edit_live" data-id="${o.id}">✏️ Edit Order</button>
+      <div style="display:flex;gap:6px;margin-top:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap">
+        <button class="ghost" style="padding:6px 10px;font-size:12px" data-act="open_edit_live" data-id="${o.id}">✏️ Edit</button>
         ${delBtn('order', o.id)}
-        ${o.status == 'cooking' ? `<button class="action-btn" style="background:var(--ok)" data-act="setstatus" data-id="${o.id}" data-st="ready">🍳 Done Cooking</button>` : ''}
-        ${o.status == 'ready' ? `<button class="action-btn" style="background:var(--blue)" data-act="setstatus" data-id="${o.id}" data-st="completed">✅ Mark Collected</button>` : ''}
+        ${o.status == 'cooking' ? `<button class="action-btn" style="background:var(--ok)" data-act="setstatus" data-id="${o.id}" data-st="ready">🍳 Done</button>` : ''}
+        ${o.status == 'ready' ? `<button class="action-btn" style="background:var(--blue)" data-act="setstatus" data-id="${o.id}" data-st="completed">✅ Collected</button>` : ''}
       </div>
     </div>`;
-  }).join('')}`;
+  }
+
+  return `
+  <h2>Live Orders Queue (${activeOrders.length})</h2>
+  <div class="live-split-container">
+    <div>
+      <div class="live-column-header">
+        <span>🛍️ Walk-in Orders (${walkinOrders.length})</span>
+      </div>
+      ${walkinOrders.map(renderOrderCard).join('') || '<div class="card mu" style="text-align:center">No walk-in orders.</div>'}
+    </div>
+
+    <div>
+      <div class="live-column-header" style="border-color:#0b7285;background:rgba(11,114,133,0.06)">
+        <span style="color:#0b7285">🛵 Delivery &amp; 🌐 Online Orders (${onlineAndDelivery.length})</span>
+      </div>
+      ${onlineAndDelivery.map(renderOrderCard).join('') || '<div class="card mu" style="text-align:center">No online / delivery orders.</div>'}
+    </div>
+  </div>`;
 }
 
 // ----------------- EDIT LIVE MODAL -----------------
@@ -869,7 +935,7 @@ function renderEditLiveModal(){
       <div class="modal-header">
         <div>
           <b>Edit Order #${o.id.slice(-4)}</b>
-          <div class="mu" style="font-size:12px">Update order in real time</div>
+          <div class="mu" style="font-size:12px">Update order items &amp; payment</div>
         </div>
         <button type="button" class="ghost" data-act="close_edit_live">✕</button>
       </div>
@@ -878,11 +944,24 @@ function renderEditLiveModal(){
         <label class="mu" style="font-size:12px">Customer Name:</label>
         <input id="editLiveCust" value="${esc(o.cust||'')}" style="margin-bottom:10px">
 
-        <label class="mu" style="font-size:12px">Order Type:</label>
-        <div class="type-toggle" style="margin-bottom:12px">
-          <button type="button" class="type-btn ${o.type=='pickup'?'active':''}" data-act="set_edittype" data-val="pickup">🛍️ Pickup</button>
-          <button type="button" class="type-btn ${o.type=='delivery'?'active':''}" data-act="set_edittype" data-val="delivery">🛵 Delivery</button>
+        <label class="mu" style="font-size:12px">Payment Method:</label>
+        <div class="type-toggle" style="margin-bottom:10px">
+          <button type="button" class="type-btn ${o.pay=='cash'?'active':''}" data-act="set_editpay" data-val="cash">💵 Cash</button>
+          <button type="button" class="type-btn ${o.pay=='qr'?'active':''}" data-act="set_editpay" data-val="qr">📱 QR</button>
+          <button type="button" class="type-btn ${o.pay=='claim'?'active':''}" data-act="set_editpay" data-val="claim">🎁 Claim</button>
         </div>
+
+        <label class="mu" style="font-size:12px">Order Type:</label>
+        <div class="type-toggle" style="margin-bottom:10px">
+          <button type="button" class="type-btn ${o.type=='pickup'?'active':''}" data-act="set_edittype" data-val="pickup">🛍️ Walk-in</button>
+          <button type="button" class="type-btn ${o.type=='delivery'?'active':''}" data-act="set_edittype" data-val="delivery">🛵 Delivery</button>
+          <button type="button" class="type-btn ${o.type=='online'?'active':''}" data-act="set_edittype" data-val="online">🌐 Online</button>
+        </div>
+
+        ${o.type === 'online' ? `
+          <label class="mu" style="font-size:12px">Pickup Time:</label>
+          <input id="editLivePickupTime" value="${esc(o.pickupTime||'')}" placeholder="e.g. 8:30 PM" style="margin-bottom:10px">
+        ` : ''}
 
         <label class="mu" style="font-size:12px">Order Items:</label>
         ${(o.items||[]).map((it, idx) => `
@@ -894,7 +973,7 @@ function renderEditLiveModal(){
                 <button type="button" class="ghost danger" style="padding:6px 10px" data-act="edit_it_del" data-idx="${idx}">✕</button>
               </div>
             </div>
-            <input placeholder="Remarks (e.g. No vege, add cheese)" value="${esc(it.note||'')}" style="width:100%;margin-top:4px;font-size:13px" data-ch="edit_it_note" data-idx="${idx}">
+            <input placeholder="Remarks" value="${esc(it.note||'')}" style="width:100%;margin-top:4px;font-size:13px" data-ch="edit_it_note" data-idx="${idx}">
           </div>
         `).join('')}
 
@@ -956,18 +1035,10 @@ function vStaffClaim(){
 
     <label style="font-weight:700">Add-ons (Staff Pays Out of Pocket):</label>
     <div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px">
-      <button type="button" class="zus-btn addon ${staffClaimState.addons.special?'active':''}" data-act="sc_addon" data-ad="special">
-        Special (+RM 1.00)
-      </button>
-      <button type="button" class="zus-btn addon ${staffClaimState.addons.patty?'active':''}" data-act="sc_addon" data-ad="patty">
-        Extra Patty (+RM 2.00)
-      </button>
-      <button type="button" class="zus-btn addon ${staffClaimState.addons.cheese?'active':''}" data-act="sc_addon" data-ad="cheese">
-        Cheese (+RM 2.00)
-      </button>
-      <button type="button" class="zus-btn addon ${staffClaimState.addons.pattaya?'active':''}" data-act="sc_addon" data-ad="pattaya">
-        Pattaya (+RM 2.50)
-      </button>
+      <button type="button" class="zus-btn addon ${staffClaimState.addons.special?'active':''}" data-act="sc_addon" data-ad="special">Special (+RM 1.00)</button>
+      <button type="button" class="zus-btn addon ${staffClaimState.addons.patty?'active':''}" data-act="sc_addon" data-ad="patty">Extra Patty (+RM 2.00)</button>
+      <button type="button" class="zus-btn addon ${staffClaimState.addons.cheese?'active':''}" data-act="sc_addon" data-ad="cheese">Cheese (+RM 2.00)</button>
+      <button type="button" class="zus-btn addon ${staffClaimState.addons.pattaya?'active':''}" data-act="sc_addon" data-ad="pattaya">Pattaya (+RM 2.50)</button>
     </div>
 
     <label style="font-weight:700">Sauces &amp; Vegetables (Free Remarks):</label>
@@ -979,7 +1050,7 @@ function vStaffClaim(){
       </div>
 
       ${curBase.id === 'sb_daging' ? `
-        <div class="zus-section-title">Onion (Beef)</div>
+        <div class="zus-section-title">Onion (Daging)</div>
         <div class="zus-options" style="margin-bottom:8px">
           <button type="button" class="zus-btn ${staffClaimState.selected.bawang==='No Onion'?'active':''}" data-act="sc_opt" data-sec="bawang" data-val="No Onion">No Onion</button>
           <button type="button" class="zus-btn ${staffClaimState.selected.bawang==='Less Onion'?'active':''}" data-act="sc_opt" data-sec="bawang" data-val="Less Onion">Less Onion</button>
@@ -988,7 +1059,7 @@ function vStaffClaim(){
       ` : ''}
 
       ${curBase.id === 'sb_ayam' || curBase.id === 'sb_benjo' ? `
-        <div class="zus-section-title">Coleslaw (Chicken / Benjo)</div>
+        <div class="zus-section-title">Coleslaw (Ayam / Benjo)</div>
         <div class="zus-options" style="margin-bottom:8px">
           <button type="button" class="zus-btn ${staffClaimState.selected.coleslaw==='No Coleslaw'?'active':''}" data-act="sc_opt" data-sec="coleslaw" data-val="No Coleslaw">No Coleslaw</button>
           <button type="button" class="zus-btn ${staffClaimState.selected.coleslaw==='Less Coleslaw'?'active':''}" data-act="sc_opt" data-sec="coleslaw" data-val="Less Coleslaw">Less Coleslaw</button>
@@ -1006,7 +1077,6 @@ function vStaffClaim(){
       <input id="scCustomText" placeholder="Other notes" value="${esc(staffClaimState.customText||'')}" style="width:100%;margin-top:6px">
     </div>
 
-    <!-- Pricing Summary -->
     <div style="background:var(--bg);padding:12px;border-radius:12px;margin:16px 0">
       <div class="row"><span>Covered by Owner:</span><b>${money(bossPays)}</b></div>
       <div class="row" style="font-size:17px;color:${staffPay>0?'#d9480f':'var(--ok)'}">
@@ -1087,7 +1157,7 @@ function vDay(k){
               ${(o.pay=='claim'||o.type=='staff_meal')?'🎁 Staff Meal':(o.pay=='cash'?'💵 Cash':'📱 QR')}
             </span>
           </b>
-          <div class="mu">${new Date(o.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · <span class="tag ${o.type=='delivery'?'tag-delivery':'tag-pickup'}">${o.type=='delivery'?'Delivery':'Walk-in'}</span></div>
+          <div class="mu">${new Date(o.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · <span class="tag ${o.type=='delivery'?'tag-delivery':(o.type=='online'?'tag-online':'tag-pickup')}">${o.type}</span></div>
         </div>
         <b>${money(o.total)}</b>
       </div>
@@ -1146,7 +1216,7 @@ function vHist(){
   return h;
 }
 
-// ----------------- 6. STOK HARIAN (PRESERVED IN MALAY FOR BOSS) -----------------
+// ----------------- 6. STOK HARIAN (PRESERVED IN MALAY) -----------------
 let curStockDate = dkey(Date.now());
 function getStockForDate(targetDate){
   S.stockClosing = S.stockClosing || {};
@@ -1194,7 +1264,7 @@ function vStock(){
   <button class="whatsapp-btn" data-act="copystockwa" style="margin-top:12px">📱 Copy WhatsApp Laporan Stok</button>`;
 }
 
-// ----------------- 7. CASH REPORT (AUTO PREVIOUS CLOSING -> TODAY OPENING) -----------------
+// ----------------- 7. CASH REPORT (AUTO NEXT-DAY OPENING) -----------------
 let curCashDate = dkey(Date.now());
 
 function getDayClosing(dStr){
@@ -1334,30 +1404,20 @@ function render(){
 // ----------------- GLOBAL EVENT LISTENERS -----------------
 document.addEventListener('input', e => {
   const t = e.target;
-  if(t.id === 'staffNameInput'){
-    staffClaimState.staffName = t.value;
-  }
-  if(t.dataset.ch === 'cust'){
-    orderCust = t.value;
-  }
-  if(t.dataset.ch === 'edit_it_name' && editingLiveOrder && editingLiveOrder.items[t.dataset.idx]){
-    editingLiveOrder.items[t.dataset.idx].n = t.value;
-  }
-  if(t.dataset.ch === 'edit_it_q' && editingLiveOrder && editingLiveOrder.items[t.dataset.idx]){
-    editingLiveOrder.items[t.dataset.idx].q = +t.value || 1;
-  }
-  if(t.dataset.ch === 'edit_it_note' && editingLiveOrder && editingLiveOrder.items[t.dataset.idx]){
-    editingLiveOrder.items[t.dataset.idx].note = t.value;
-  }
+  if(t.id === 'staffNameInput') staffClaimState.staffName = t.value;
+  if(t.dataset.ch === 'cust') orderCust = t.value;
+  if(t.dataset.ch === 'pickup_time') pickupTime = t.value;
+  if(t.id === 'editLivePickupTime' && editingLiveOrder) editingLiveOrder.pickupTime = t.value;
+  if(t.dataset.ch === 'edit_it_name' && editingLiveOrder && editingLiveOrder.items[t.dataset.idx]) editingLiveOrder.items[t.dataset.idx].n = t.value;
+  if(t.dataset.ch === 'edit_it_q' && editingLiveOrder && editingLiveOrder.items[t.dataset.idx]) editingLiveOrder.items[t.dataset.idx].q = +t.value || 1;
+  if(t.dataset.ch === 'edit_it_note' && editingLiveOrder && editingLiveOrder.items[t.dataset.idx]) editingLiveOrder.items[t.dataset.idx].note = t.value;
 });
 
 document.addEventListener('click', async e => {
   if(e.target.id === 'wizardOverlay'){ activeWizard = null; renderWizardModal(); return; }
   if(e.target.id === 'editLiveOverlay'){ editingLiveOrder = null; renderEditLiveModal(); return; }
-  if(e.target.id === 'othersOverlay'){ renderOthersModal(false); return; }
   if(e.target.closest('#wizardSheet') && !e.target.closest('[data-act]')){ return; }
   if(e.target.closest('#editLiveSheet') && !e.target.closest('[data-act]')){ return; }
-  if(e.target.closest('#othersSheet') && !e.target.closest('[data-act]')){ return; }
 
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act, id = b.dataset.id;
@@ -1370,42 +1430,25 @@ document.addEventListener('click', async e => {
   }
   if(a=='logout'){ await auth.signOut(); return; }
   if(a=='tab'){ tab = b.dataset.t; selDay = null; armed = null; }
-  else if(a=='settype'){ orderType = b.dataset.type; }
+  else if(a=='settype'){ orderType = b.dataset.val; render(); }
 
-  // Wizard Launchers
+  // Wizard Handlers
   else if(a=='start_wizard'){ openWizard(b.dataset.val); }
   else if(a=='close_wizard'){ activeWizard = null; renderWizardModal(); }
-  else if(a=='wz_meat'){
-    if(activeWizard){ activeWizard.meat = b.dataset.val; renderWizardModal(); }
-  }
-  else if(a=='wz_set_style'){
-    if(activeWizard && activeWizard.type === 'burger'){
-      activeWizard.style = b.dataset.val;
-      renderWizardModal();
-    }
-  }
-  else if(a=='wz_cheese'){
-    if(activeWizard){
-      activeWizard.cheese = !activeWizard.cheese;
-      renderWizardModal();
-    }
-  }
-  else if(a=='wz_egg_inc'){
-    if(activeWizard && activeWizard.type === 'benjo'){
-      activeWizard.extraEggs++;
-      renderWizardModal();
-    }
-  }
-  else if(a=='wz_egg_dec'){
-    if(activeWizard && activeWizard.type === 'benjo'){
-      if(activeWizard.extraEggs > 0) activeWizard.extraEggs--;
-      renderWizardModal();
-    }
-  }
+  else if(a=='wz_meat'){ if(activeWizard){ activeWizard.meat = b.dataset.val; renderWizardModal(); } }
+  else if(a=='wz_set_style'){ if(activeWizard){ activeWizard.style = b.dataset.val; renderWizardModal(); } }
+  else if(a=='wz_cheese'){ if(activeWizard){ activeWizard.cheese = !activeWizard.cheese; renderWizardModal(); } }
+  else if(a=='wz_egg_inc'){ if(activeWizard){ activeWizard.extraEggs = (activeWizard.extraEggs||0) + 1; renderWizardModal(); } }
+  else if(a=='wz_egg_dec'){ if(activeWizard && activeWizard.extraEggs > 0){ activeWizard.extraEggs--; renderWizardModal(); } }
+  else if(a=='wz_snack_type'){ if(activeWizard){ activeWizard.snackType = b.dataset.val; renderWizardModal(); } }
+  else if(a=='wz_flavour'){ if(activeWizard){ activeWizard.flavour = b.dataset.val; renderWizardModal(); } }
+  else if(a=='wz_sosej_inc'){ if(activeWizard){ activeWizard.sosejQty = (activeWizard.sosejQty||1) + 1; renderWizardModal(); } }
+  else if(a=='wz_sosej_dec'){ if(activeWizard && activeWizard.sosejQty > 1){ activeWizard.sosejQty--; renderWizardModal(); } }
+  else if(a=='wz_combo_type'){ if(activeWizard){ activeWizard.comboType = b.dataset.val; renderWizardModal(); } }
+  else if(a=='wz_student_type'){ if(activeWizard){ activeWizard.studentType = b.dataset.val; renderWizardModal(); } }
   else if(a=='wz_opt'){
-    if(activeWizard){
-      const sec = b.dataset.sec;
-      const val = b.dataset.val;
+    if(activeWizard && activeWizard.selected){
+      const sec = b.dataset.sec, val = b.dataset.val;
       if(activeWizard.selected[sec] === val) activeWizard.selected[sec] = '';
       else activeWizard.selected[sec] = val;
       renderWizardModal();
@@ -1413,34 +1456,45 @@ document.addEventListener('click', async e => {
   }
   else if(a=='confirm_wizard'){
     if(activeWizard){
-      const txt = $('wzCustomText');
-      if(txt) activeWizard.customText = txt.value.trim();
-
       const unitPrice = calcWizardPrice();
       let itemName = "";
       const notes = [];
 
       if(activeWizard.type === 'burger'){
-        const meatName = (activeWizard.meat === 'ayam' ? 'Chicken' : 'Beef');
+        const meatName = (activeWizard.meat === 'ayam' ? 'Ayam' : 'Daging');
         let styleName = 'Normal';
         if(activeWizard.style === 'special') styleName = 'Special';
         else if(activeWizard.style === 'double') styleName = 'Double';
         else if(activeWizard.style === 'double_special') styleName = 'Double Special';
         else if(activeWizard.style === 'pattaya') styleName = 'Pattaya';
         else if(activeWizard.style === 'pattaya_special') styleName = 'Pattaya Special';
-        
+
         itemName = `Burger ${meatName} (${styleName})`;
-      } else if(activeWizard.type === 'oblong'){
-        const meatCap = activeWizard.meat.charAt(0).toUpperCase() + activeWizard.meat.slice(1);
-        itemName = `Oblong ${meatCap}`;
       } else if(activeWizard.type === 'benjo'){
         itemName = `Benjo${activeWizard.extraEggs > 0 ? ` (+${activeWizard.extraEggs} Eggs)` : ''}`;
+      } else if(activeWizard.type === 'snacks'){
+        if(activeWizard.snackType === 'ayam_gunting') itemName = `Ayam Gunting (${activeWizard.flavour || 'Original'})`;
+        else if(activeWizard.snackType === 'fries') itemName = `French Fries`;
+        else if(activeWizard.snackType === 'sosej_gunting') itemName = `Sosej Gunting (${activeWizard.sosejQty || 1} pcs)`;
+      } else if(activeWizard.type === 'combo'){
+        if(activeWizard.comboType === 'combo_a') itemName = `Combo A - Burger ${activeWizard.meat==='ayam'?'Ayam':'Daging'} + Fries + Coke`;
+        else if(activeWizard.comboType === 'combo_b') itemName = `Combo B - Benjo${activeWizard.extraEggs>0?` (+${activeWizard.extraEggs} Eggs)`:''} + Fries + Coke`;
+        else if(activeWizard.comboType === 'combo_c') itemName = `Combo C - Ayam Gunting (${activeWizard.flavour}) + Fries + Coke`;
+        else if(activeWizard.comboType === 'combo_d') itemName = `Combo D - Burger ${activeWizard.meat==='ayam'?'Ayam':'Daging'} (${activeWizard.style}) + Coke`;
+        else if(activeWizard.comboType === 'combo_e') itemName = `Combo E - Burger ${activeWizard.meat==='ayam'?'Ayam':'Daging'} (${activeWizard.style}) + Fries`;
+      } else if(activeWizard.type === 'student_combo'){
+        if(activeWizard.studentType === 'student_a') itemName = `Student Combo A - Fries + Coke`;
+        else itemName = `Student Combo B - Benjo + Coke`;
+      } else if(activeWizard.type === 'others'){
+        itemName = activeWizard.name.trim() || 'Custom Item';
       }
 
       if(activeWizard.cheese) notes.push('Cheese (+RM2)');
-      Object.keys(activeWizard.selected).forEach(k => {
-        if(activeWizard.selected[k]) notes.push(activeWizard.selected[k]);
-      });
+      if(activeWizard.selected){
+        Object.keys(activeWizard.selected).forEach(k => {
+          if(activeWizard.selected[k]) notes.push(activeWizard.selected[k]);
+        });
+      }
       if(activeWizard.customText) notes.push(activeWizard.customText);
 
       cart.push({
@@ -1454,51 +1508,11 @@ document.addEventListener('click', async e => {
       activeWizard = null;
       renderWizardModal();
       render();
-      toast('Item added to order!');
+      toast('Item added!');
     }
   }
 
-  // Others Modal Handlers
-  else if(a=='open_others_modal'){
-    renderOthersModal(true);
-  }
-  else if(a=='close_others_modal'){
-    renderOthersModal(false);
-  }
-  else if(a=='confirm_others_order'){
-    const nameEl = $('customOrderName');
-    const priceEl = $('customOrderPrice');
-    const notesEl = $('customOrderNotes');
-
-    const name = nameEl ? nameEl.value.trim() : '';
-    const price = priceEl ? parseFloat(priceEl.value) : 0;
-    const notes = notesEl ? notesEl.value.trim() : '';
-
-    if(!name){
-      toast('Please enter custom item name!');
-      if(nameEl) nameEl.focus();
-      return;
-    }
-    if(isNaN(price) || price <= 0){
-      toast('Please enter a valid price!');
-      if(priceEl) priceEl.focus();
-      return;
-    }
-
-    cart.push({
-      lineId: uid(),
-      name: name,
-      unitPrice: price,
-      qty: 1,
-      notes: notes ? [notes] : []
-    });
-
-    renderOthersModal(false);
-    render();
-    toast('Custom item added to order!');
-  }
-
-  // Cart Qty Controls
+  // Cart Controls
   else if(a=='cart_inc'){
     const item = cart.find(c => c.lineId == id);
     if(item){ item.qty = (item.qty || 1) + 1; render(); }
@@ -1511,11 +1525,11 @@ document.addEventListener('click', async e => {
     cart = cart.filter(c => c.lineId != id);
     render();
   }
-  else if(a=='clear'){ cart = []; orderCust = ''; render(); }
+  else if(a=='clear'){ cart = []; orderCust = ''; pickupTime = ''; render(); }
   else if(a=='pay'){
     if(!cart.length){ toast('Add items first'); return; }
     
-    const payMethod = b.dataset.p; // 'cash' or 'qr'
+    const payMethod = b.dataset.p;
     const items = cart.map(c => ({
       n: c.name,
       p: c.unitPrice,
@@ -1529,7 +1543,8 @@ document.addEventListener('click', async e => {
       id: uid(),
       t: Date.now(),
       cust: custNameDisplay,
-      type: orderType, // 'pickup' or 'delivery'
+      type: orderType,
+      pickupTime: (orderType === 'online' ? pickupTime : ''),
       status: 'cooking',
       items,
       total: items.reduce((s,i) => s + i.p * (i.q || 1), 0),
@@ -1537,12 +1552,12 @@ document.addEventListener('click', async e => {
     };
 
     S.orders.push(newOrder);
-    cart = []; orderCust = '';
+    cart = []; orderCust = ''; pickupTime = '';
     save();
     toast('Order sent to kitchen!');
   }
 
-  // Live Orders & Edit Live
+  // Live Orders Actions
   else if(a=='setstatus'){
     const ord = S.orders.find(o => o.id == id);
     if(ord){
@@ -1562,6 +1577,9 @@ document.addEventListener('click', async e => {
     editingLiveOrder = null;
     renderEditLiveModal();
   }
+  else if(a=='set_editpay'){
+    if(editingLiveOrder){ editingLiveOrder.pay = b.dataset.val; renderEditLiveModal(); }
+  }
   else if(a=='set_edittype'){
     if(editingLiveOrder){ editingLiveOrder.type = b.dataset.val; renderEditLiveModal(); }
   }
@@ -1574,7 +1592,7 @@ document.addEventListener('click', async e => {
   else if(a=='edit_add_item'){
     if(editingLiveOrder){
       editingLiveOrder.items = editingLiveOrder.items || [];
-      editingLiveOrder.items.push({ n: 'Burger Chicken (Normal)', q: 1, p: 5.50, note: '' });
+      editingLiveOrder.items.push({ n: 'Burger Ayam (Normal)', q: 1, p: 5.50, note: '' });
       renderEditLiveModal();
     }
   }
@@ -1582,7 +1600,9 @@ document.addEventListener('click', async e => {
     if(editingLiveOrder){
       const custInput = $('editLiveCust');
       if(custInput) editingLiveOrder.cust = custInput.value.trim() || 'Walk-in';
-      
+      const timeInput = $('editLivePickupTime');
+      if(timeInput) editingLiveOrder.pickupTime = timeInput.value.trim();
+
       const idx = S.orders.findIndex(o => o.id == editingLiveOrder.id);
       if(idx > -1){
         S.orders[idx] = editingLiveOrder;
@@ -1596,7 +1616,7 @@ document.addEventListener('click', async e => {
     }
   }
 
-  // Staff Meal Builder Actions
+  // Staff Meal Builder
   else if(a=='sc_base'){
     const nameInput = $('staffNameInput');
     if(nameInput) staffClaimState.staffName = nameInput.value;
@@ -1613,8 +1633,7 @@ document.addEventListener('click', async e => {
   else if(a=='sc_opt'){
     const nameInput = $('staffNameInput');
     if(nameInput) staffClaimState.staffName = nameInput.value;
-    const sec = b.dataset.sec;
-    const val = b.dataset.val;
+    const sec = b.dataset.sec, val = b.dataset.val;
     if(staffClaimState.selected[sec] === val) staffClaimState.selected[sec] = '';
     else staffClaimState.selected[sec] = val;
     render();
@@ -1720,7 +1739,6 @@ document.addEventListener('click', async e => {
     const expClosing = (op + pi + s.custCash - po).toFixed(2);
     const clVal = cr.closing !== '' ? cr.closing : expClosing;
     
-    // Clean WhatsApp template with NO staff claims
     const msg = `🍔 SINGGAH CAFE\n📋 LAPORAN OPENING & CLOSING CASH\n\n📅 Tarikh: ${formatDMY(curCashDate)}\n\n━━━━━━━━━━━━━━━━\n📊 RINGKASAN JUALAN\n━━━━━━━━━━━━━━━━\n\nCash Opening: RM${opVal}\nCash Closing: RM ${clVal}\nPaid Out: RM${cr.paidOut ? ' ' + cr.paidOut : ''}\nPaid In: RM${cr.paidIn ? ' ' + cr.paidIn : ''}\n\n💵 Jualan Cash: RM${(s.custCash).toFixed(1)}\n📱 Jualan QR: RM${(s.custQr).toFixed(1)}\n\n✅ TOTAL JUALAN: RM${(s.custSalesTotal).toFixed(1)}\n\n━━━━━━━━━━━━━━━━`;
     navigator.clipboard.writeText(msg).then(() => toast('✅ Laporan Cash disalin untuk WhatsApp!'));
   }

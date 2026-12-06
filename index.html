@@ -172,20 +172,75 @@ let staffClaimState = {
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const money = n => 'RM ' + (+n || 0).toFixed(2);
+
+// Universal date formatter (handles numbers, strings, and Firestore Timestamp objects)
 const dkey = d => { 
   if(!d) return '';
-  d = new Date(d); 
+  if(typeof d === 'object' && d !== null){
+    if(typeof d.toDate === 'function') d = d.toDate();
+    else if(d.seconds) d = new Date(d.seconds * 1000);
+  } else if(typeof d === 'string' && !isNaN(Number(d))){
+    d = new Date(Number(d));
+  } else {
+    d = new Date(d);
+  }
   if(isNaN(d.getTime())) return '';
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); 
 };
+
 const formatDMY = dStr => {
   if(!dStr) return '';
   const parts = dStr.split('-');
   if(parts.length !== 3) return dStr;
   return `${parseInt(parts[2])}/${parseInt(parts[1])}/${parts[0]}`;
 };
+
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
+
+// Universal Order Normalizer: guarantees every past order renders safely without NaN or crashes
+function normalizeOrder(o){
+  if(!o || typeof o !== 'object') return null;
+
+  let timeVal = o.t || o.timestamp || o.time || Date.now();
+  if(typeof timeVal === 'object' && timeVal !== null){
+    if(typeof timeVal.toDate === 'function') timeVal = timeVal.toDate().getTime();
+    else if(timeVal.seconds) timeVal = timeVal.seconds * 1000;
+  } else if(typeof timeVal === 'string' && !isNaN(Number(timeVal))){
+    timeVal = Number(timeVal);
+  }
+  const checkD = new Date(timeVal);
+  if(isNaN(checkD.getTime())) timeVal = Date.now();
+
+  let rawItems = o.items;
+  if(!Array.isArray(rawItems)){
+    rawItems = (rawItems && typeof rawItems === 'object') ? Object.values(rawItems) : [];
+  }
+
+  const items = rawItems.map(it => ({
+    n: it ? (it.n || it.name || 'Burger') : 'Burger',
+    p: Number(it ? (it.p || it.price) : 0) || 0,
+    q: Number(it ? (it.q || it.qty) : 1) || 1,
+    note: it ? (it.note || it.remarks || '') : ''
+  }));
+
+  const calcTotal = items.reduce((s, i) => s + i.p * i.q, 0);
+
+  return {
+    id: o.id || uid(),
+    t: timeVal,
+    cust: o.cust || o.customer || 'Walk-in',
+    type: o.type || 'pickup',
+    pickupTime: o.pickupTime || '',
+    status: o.status || 'completed',
+    pay: o.pay || 'cash',
+    staffName: o.staffName || '',
+    basicPrice: Number(o.basicPrice) || 0,
+    staffPay: Number(o.staffPay) || 0,
+    total: Number(o.total) || calcTotal,
+    items: items
+  };
+}
 
 function getBurgerStylePrice(style){
   if(style === 'special') return 6.50;
@@ -196,7 +251,6 @@ function getBurgerStylePrice(style){
   return 5.50;
 }
 
-// Robust calculator that prevents NaN crashes from any older order format
 const sum = l => {
   let custCash = 0, custQr = 0, bossClaim = 0, staffAddon = 0, itemsSold = 0;
   (l || []).forEach(o => {
@@ -245,62 +299,50 @@ async function save(){
   }
 }
 
-// ----------------- AUTOMATIC RESTORATION & SYNC -----------------
+// ----------------- UNIVERSAL DATA LISTENER & MERGER -----------------
 auth.onAuthStateChanged(user => {
   currentUser = user;
   if(user){
     $('topBar').style.display = 'block';
     setStatus('Connecting...', '#fff3bf', '#e67700');
     
-    // Check if there are orders in phone browser memory from early days
-    let localSaved = null;
-    try {
-      localSaved = JSON.parse(localStorage.getItem('burgerStallData1'));
-    } catch(e){}
-
     unsubscribeFirestore = db.collection('stall').doc('data').onSnapshot(doc => {
       if(doc.exists){
-        const cloudData = doc.data();
-        S = cloudData;
-        S.menu = S.menu || [];
-        S.orders = S.orders || [];
-        S.stockClosing = S.stockClosing || {};
-        S.cashReports = S.cashReports || {};
+        const cloudData = doc.data() || {};
+        
+        // Handle orders array or map from Firestore
+        let rawOrders = cloudData.orders;
+        if(!Array.isArray(rawOrders)){
+          rawOrders = (rawOrders && typeof rawOrders === 'object') ? Object.values(rawOrders) : [];
+        }
 
-        // If cloud was empty but phone local storage had orders, restore them automatically!
-        if(S.orders.length === 0 && localSaved && Array.isArray(localSaved.orders) && localSaved.orders.length > 0){
-          S.orders = localSaved.orders;
-          save();
-          toast('✅ Restored orders from device memory!');
-        }
+        // Clean & normalize all orders
+        const normalizedOrders = rawOrders.map(normalizeOrder).filter(Boolean);
+
+        S.menu = cloudData.menu || defaultData.menu;
+        S.orders = normalizedOrders;
+        S.stockClosing = cloudData.stockClosing || {};
+        S.cashReports = cloudData.cashReports || {};
       } else {
-        // If document was freshly initialized, recover from local storage if available
-        if(localSaved && Array.isArray(localSaved.orders)){
-          defaultData.orders = localSaved.orders;
-        }
         db.collection('stall').doc('data').set(defaultData);
         S = defaultData;
       }
-
-      // Also backup to phone local storage just in case
-      try { localStorage.setItem('burgerStallData1', JSON.stringify(S)); } catch(e){}
 
       setStatus('Cloud Synced ✓', '#d3f9d8', '#2b8a3e');
       render();
     });
 
-    // Listen to incoming customer online orders
+    // Also pull any orders saved under individual documents in the 'orders' collection
     unsubscribeOrders = db.collection('orders').onSnapshot(snapshot => {
-      let changed = false;
+      let mergedNew = false;
       snapshot.forEach(docSnap => {
-        const orderData = docSnap.data();
-        const exists = S.orders.some(o => o.id === orderData.id);
-        if(!exists){
-          S.orders.push(orderData);
-          changed = true;
+        const oData = normalizeOrder(docSnap.data());
+        if(oData && !S.orders.some(o => o.id === oData.id)){
+          S.orders.push(oData);
+          mergedNew = true;
         }
       });
-      if(changed){
+      if(mergedNew){
         save();
         render();
       }
@@ -527,8 +569,7 @@ function renderWizardModal(){
 
       ${renderRemarksOptions(activeWizard.selected, isDaging, !isDaging, activeWizard.customText)}
     `;
-  }
-  else if(activeWizard.type === 'benjo'){
+  } else if(activeWizard.type === 'benjo'){
     title = "🍳 Benjo Menu";
     bodyHtml = `
       <div class="zus-section">
@@ -553,8 +594,7 @@ function renderWizardModal(){
 
       ${renderRemarksOptions(activeWizard.selected, false, true, activeWizard.customText)}
     `;
-  }
-  else if(activeWizard.type === 'snacks'){
+  } else if(activeWizard.type === 'snacks'){
     title = "🍗 Snacks Menu";
     bodyHtml = `
       <div class="zus-section">
@@ -592,8 +632,7 @@ function renderWizardModal(){
         </div>
       ` : ''}
     `;
-  }
-  else if(activeWizard.type === 'combo'){
+  } else if(activeWizard.type === 'combo'){
     title = "🥤 Combo Meals";
     const isDaging = activeWizard.meat === 'daging';
 
@@ -677,8 +716,7 @@ function renderWizardModal(){
         ${renderRemarksOptions(activeWizard.selected, isDaging, !isDaging, activeWizard.customText)}
       ` : ''}
     `;
-  }
-  else if(activeWizard.type === 'student_combo'){
+  } else if(activeWizard.type === 'student_combo'){
     title = "🎓 Student Combo (RM 5.00)";
     bodyHtml = `
       <div class="zus-section">
@@ -701,8 +739,7 @@ function renderWizardModal(){
         ${renderRemarksOptions(activeWizard.selected, false, true, activeWizard.customText)}
       ` : ''}
     `;
-  }
-  else if(activeWizard.type === 'others'){
+  } else if(activeWizard.type === 'others'){
     title = "📝 Custom / Off-Menu Order";
     bodyHtml = `
       <div class="zus-section">
@@ -856,10 +893,10 @@ function vOrder(){
   </div>`;
 }
 
-// ----------------- 2. LIVE KITCHEN -----------------
+// ----------------- 2. LIVE KITCHEN (SPLIT COLUMNS) -----------------
 function vLive(){
   const todayKey = dkey(Date.now());
-  const activeOrders = S.orders.filter(o => dkey(o.t) == todayKey && o.status != 'completed').sort((a,b) => a.t - b.t);
+  const activeOrders = S.orders.filter(o => dkey(o.t) == todayKey && o.status != 'completed').sort((a,b) => b.t - a.t);
   
   if(!activeOrders.length){
     return `<h2>Live Kitchen &amp; Queue</h2>
@@ -1373,13 +1410,21 @@ function vCash(){
   <button class="whatsapp-btn" data-act="copycashwa" style="margin-top:10px">📱 Copy WhatsApp Laporan Cash</button>`;
 }
 
-// ----------------- 8. SETTINGS & RECOVERY TOOL -----------------
+// ----------------- 8. SETTINGS -----------------
 function vSet(){
   return `
   <h2>Customer Link (For Room Online Orders)</h2>
   <div class="card">
     <p class="mu" style="margin-top:0">Share this link with customers:</p>
     <input value="https://singgah-cafe.web.app/order.html" readonly style="font-weight:bold;color:var(--ac)">
+  </div>
+
+  <h2>Database Status &amp; Records</h2>
+  <div class="card" style="background:rgba(32,201,151,0.06);border:1.5px solid var(--ok)">
+    <div class="row">
+      <span><b>Total Orders in Database:</b></span>
+      <b style="font-size:18px;color:var(--ok)">${S.orders.length} orders loaded</b>
+    </div>
   </div>
 
   <h2>Menu &amp; Base Prices</h2>
@@ -1399,12 +1444,6 @@ function vSet(){
       <input id="mp" class="n" type="number" step="0.1" inputmode="decimal" placeholder="Price">
     </div>
     <button class="ghost" data-act="addmenu" style="margin-top:8px">Add</button>
-  </div>
-
-  <h2>Device Storage &amp; Backup Recovery</h2>
-  <div class="card">
-    <p class="mu" style="margin-top:0">If orders ever seem missing on a new browser session, tap below to check your phone memory:</p>
-    <button class="ghost" data-act="recover_local" style="font-weight:bold;color:var(--blue)">🔄 Search &amp; Recover Phone Memory</button>
   </div>
 
   <h2>Account</h2>
@@ -1460,7 +1499,7 @@ document.addEventListener('click', async e => {
   if(a=='tab'){ tab = b.dataset.t; selDay = null; armed = null; }
   else if(a=='settype'){ orderType = b.dataset.val; render(); }
 
-  // Wizard Launchers
+  // Wizard Handlers
   else if(a=='start_wizard'){ openWizard(b.dataset.val); }
   else if(a=='close_wizard'){ activeWizard = null; renderWizardModal(); }
   else if(a=='wz_meat'){ if(activeWizard){ activeWizard.meat = b.dataset.val; renderWizardModal(); } }
@@ -1727,28 +1766,7 @@ document.addEventListener('click', async e => {
     render();
   }
 
-  // Deletions & Recovery
-  else if(a=='recover_local'){
-    try {
-      const localData = JSON.parse(localStorage.getItem('burgerStallData1'));
-      if(localData && Array.isArray(localData.orders) && localData.orders.length > 0){
-        let recovered = 0;
-        localData.orders.forEach(lo => {
-          if(!S.orders.some(o => o.id === lo.id)){
-            S.orders.push(lo);
-            recovered++;
-          }
-        });
-        save();
-        render();
-        alert(`Successfully recovered and merged ${recovered} orders from local device memory!`);
-      } else {
-        alert('No backup orders found in this browser memory.');
-      }
-    } catch(err){
-      alert('Error reading local storage.');
-    }
-  }
+  // Deletions & Misc
   else if(a=='day') selDay = id;
   else if(a=='back') selDay = null;
   else if(a=='del'){

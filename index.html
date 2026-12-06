@@ -48,7 +48,7 @@ input.n{width:90px}.tot{font-size:24px;font-weight:800}.mu{color:var(--mu);font-
 .sec-hdr{background:rgba(255,107,0,0.08);color:var(--ac);padding:10px 12px;border-radius:10px;font-weight:800;font-size:14px;margin:14px 0 6px}
 .whatsapp-btn{background:#25D366;color:#fff;border:0;padding:14px;font-weight:800;font-size:15px;border-radius:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
 
-.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:999;display:flex;align-items:flex-end;justify-content:center}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.65);z-index:999;display:flex;align-items:flex-end;justify-content:center}
 .modal-sheet{background:var(--card);width:100%;max-width:620px;border-radius:24px 24px 0 0;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 -5px 25px rgba(0,0,0,0.25)}
 .modal-header{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
 .modal-body{padding:16px 20px;overflow-y:auto;flex:1}
@@ -80,6 +80,7 @@ input.n{width:90px}.tot{font-size:24px;font-weight:800}.mu{color:var(--mu);font-
 <div id="toast"></div>
 <div id="wizardModal" style="display:none"></div>
 <div id="editLiveModal" style="display:none"></div>
+<div id="pinModal" style="display:none"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
@@ -148,6 +149,8 @@ const defaultData = {
     {id:'m11', name:'Sosej Gunting', price:5.00}
   ],
   orders: [],
+  deletedOrders: [],
+  managerPin: '9999',
   stockClosing: {}, 
   cashReports: {}   
 };
@@ -157,10 +160,12 @@ let currentUser = null;
 let unsubscribeFirestore = null;
 let unsubscribeOrders = null;
 let cart = []; 
-let tab = 'order', selDay = null, armed = null;
+let tab = 'order', selDay = null;
 let orderCust = '', orderType = 'pickup', pickupTime = '';
 let editingLiveOrder = null;
 let activeWizard = null;
+let pendingDeleteAction = null;
+let showDeletedVault = false;
 
 let staffClaimState = {
   staffName: '',
@@ -173,7 +178,6 @@ let staffClaimState = {
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const money = n => 'RM ' + (+n || 0).toFixed(2);
 
-// Universal date formatter (handles numbers, strings, and Firestore Timestamp objects)
 const dkey = d => { 
   if(!d) return '';
   if(typeof d === 'object' && d !== null){
@@ -198,7 +202,7 @@ const formatDMY = dStr => {
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
 
-// Universal Order Normalizer: guarantees every past order renders safely without NaN or crashes
+// Universal Order Normalizer (prevents any data crash)
 function normalizeOrder(o){
   if(!o || typeof o !== 'object') return null;
 
@@ -238,7 +242,10 @@ function normalizeOrder(o){
     basicPrice: Number(o.basicPrice) || 0,
     staffPay: Number(o.staffPay) || 0,
     total: Number(o.total) || calcTotal,
-    items: items
+    items: items,
+    deleted: !!o.deleted,
+    deletedAt: o.deletedAt || null,
+    deletedBy: o.deletedBy || null
   };
 }
 
@@ -254,7 +261,7 @@ function getBurgerStylePrice(style){
 const sum = l => {
   let custCash = 0, custQr = 0, bossClaim = 0, staffAddon = 0, itemsSold = 0;
   (l || []).forEach(o => {
-    if(!o) return;
+    if(!o || o.deleted) return;
     const isStaffClaim = (o.pay === 'claim' || o.type === 'staff_meal');
     const orderItemsCount = (o.items || []).reduce((acc, it) => acc + (Number(it.q) || 1), 0);
     itemsSold += orderItemsCount;
@@ -299,7 +306,45 @@ async function save(){
   }
 }
 
-// ----------------- UNIVERSAL DATA LISTENER & MERGER -----------------
+// ----------------- AUTOMATIC MULTI-FOLDER ORDER RESTORER -----------------
+async function autoRestoreAllOrders(){
+  try {
+    let recovered = 0;
+
+    // 1. Fetch from 'orders' collection (Where online & recent orders live!)
+    const ordersSnap = await db.collection('orders').get();
+    ordersSnap.forEach(docSnap => {
+      const o = normalizeOrder(docSnap.data());
+      if(o && !S.orders.some(existing => existing.id === o.id)){
+        S.orders.push(o);
+        recovered++;
+      }
+    });
+
+    // 2. Fetch from 'order' collection (if singular)
+    try {
+      const singleSnap = await db.collection('order').get();
+      singleSnap.forEach(docSnap => {
+        const o = normalizeOrder(docSnap.data());
+        if(o && !S.orders.some(existing => existing.id === o.id)){
+          S.orders.push(o);
+          recovered++;
+        }
+      });
+    } catch(e){}
+
+    if(recovered > 0){
+      S.orders.sort((a,b) => b.t - a.t);
+      await save();
+      render();
+      toast(`✅ Successfully loaded ${recovered} orders from cloud!`);
+    }
+  } catch(err){
+    console.error('Error merging orders:', err);
+  }
+}
+
+// ----------------- UNIVERSAL DATA SYNC -----------------
 auth.onAuthStateChanged(user => {
   currentUser = user;
   if(user){
@@ -310,17 +355,20 @@ auth.onAuthStateChanged(user => {
       if(doc.exists){
         const cloudData = doc.data() || {};
         
-        // Handle orders array or map from Firestore
         let rawOrders = cloudData.orders;
         if(!Array.isArray(rawOrders)){
           rawOrders = (rawOrders && typeof rawOrders === 'object') ? Object.values(rawOrders) : [];
         }
 
-        // Clean & normalize all orders
-        const normalizedOrders = rawOrders.map(normalizeOrder).filter(Boolean);
+        let rawDeleted = cloudData.deletedOrders;
+        if(!Array.isArray(rawDeleted)){
+          rawDeleted = (rawDeleted && typeof rawDeleted === 'object') ? Object.values(rawDeleted) : [];
+        }
 
         S.menu = cloudData.menu || defaultData.menu;
-        S.orders = normalizedOrders;
+        S.orders = rawOrders.map(normalizeOrder).filter(Boolean);
+        S.deletedOrders = rawDeleted.map(normalizeOrder).filter(Boolean);
+        S.managerPin = cloudData.managerPin || '9999';
         S.stockClosing = cloudData.stockClosing || {};
         S.cashReports = cloudData.cashReports || {};
       } else {
@@ -330,14 +378,16 @@ auth.onAuthStateChanged(user => {
 
       setStatus('Cloud Synced ✓', '#d3f9d8', '#2b8a3e');
       render();
+
+      // Automatically scan the 'orders' folder in the cloud and merge every past order
+      autoRestoreAllOrders();
     });
 
-    // Also pull any orders saved under individual documents in the 'orders' collection
     unsubscribeOrders = db.collection('orders').onSnapshot(snapshot => {
       let mergedNew = false;
       snapshot.forEach(docSnap => {
         const oData = normalizeOrder(docSnap.data());
-        if(oData && !S.orders.some(o => o.id === oData.id)){
+        if(oData && !oData.deleted && !S.orders.some(o => o.id === oData.id)){
           S.orders.push(oData);
           mergedNew = true;
         }
@@ -370,65 +420,113 @@ function renderLogin(err=''){
   </div>`;
 }
 
-function delBtn(k,id){
-  return `<button class="ghost danger" data-act="del" data-k="${k}" data-id="${id}">${armed==k+id?'Tap again to confirm':'Delete'}</button>`;
-}
-
-function renderRemarksOptions(selected, isDaging, isAyamOrBenjo, customText = ''){
-  return `
-    <div class="zus-section">
-      <div class="zus-section-title">Special Remarks</div>
-      
-      <div class="zus-section-title" style="font-size:11px;color:var(--mu)">Vegetables</div>
-      <div class="zus-options">
-        <button type="button" class="zus-btn ${selected.sayur==='No Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="No Vege">No Vege</button>
-        <button type="button" class="zus-btn ${selected.sayur==='More Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="More Vege">More Vege</button>
-      </div>
-
-      ${isDaging ? `
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Onion (Daging Only)</div>
-        <div class="zus-options">
-          <button type="button" class="zus-btn ${selected.bawang==='No Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="No Onion">No Onion</button>
-          <button type="button" class="zus-btn ${selected.bawang==='Less Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="Less Onion">Less Onion</button>
-          <button type="button" class="zus-btn ${selected.bawang==='More Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="More Onion">More Onion</button>
+// ----------------- SECURITY PIN MODAL (MANAGER ONLY) -----------------
+function requireManagerPin(actionCallback){
+  pendingDeleteAction = actionCallback;
+  const modal = $('pinModal');
+  modal.innerHTML = `
+  <div class="modal-overlay" id="pinOverlay">
+    <div class="modal-sheet" id="pinSheet" style="max-width:400px;margin:auto">
+      <div class="modal-header">
+        <div>
+          <b style="font-size:17px;color:#d9480f">🔐 Manager Authorization</b>
+          <div class="mu" style="font-size:12px">Protected: Higher-up authorization required</div>
         </div>
-      ` : ''}
-
-      ${isAyamOrBenjo ? `
-        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Coleslaw</div>
-        <div class="zus-options">
-          <button type="button" class="zus-btn ${selected.coleslaw==='No Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="No Coleslaw">No Coleslaw</button>
-          <button type="button" class="zus-btn ${selected.coleslaw==='Less Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="Less Coleslaw">Less Coleslaw</button>
-          <button type="button" class="zus-btn ${selected.coleslaw==='More Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="More Coleslaw">More Coleslaw</button>
-        </div>
-      ` : ''}
-
-      <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Chilli Sauce</div>
-      <div class="zus-options">
-        <button type="button" class="zus-btn ${selected.sosCili==='No Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="No Sos Cili">No Chilli</button>
-        <button type="button" class="zus-btn ${selected.sosCili==='Less Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="Less Sos Cili">Less Chilli</button>
-        <button type="button" class="zus-btn ${selected.sosCili==='More Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="More Sos Cili">More Chilli</button>
+        <button type="button" class="ghost" data-act="close_pin_modal">✕</button>
       </div>
 
-      <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Blackpepper Sauce</div>
-      <div class="zus-options">
-        <button type="button" class="zus-btn ${selected.sosBp==='No Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="No Blackpepper Sauce">No BP</button>
-        <button type="button" class="zus-btn ${selected.sosBp==='Less Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="Less Blackpepper Sauce">Less BP</button>
-        <button type="button" class="zus-btn ${selected.sosBp==='More Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="More Blackpepper Sauce">More BP</button>
+      <div class="modal-body" style="text-align:center">
+        <p style="font-size:14px;margin:8px 0 14px">Enter 4-Digit Manager PIN to void/delete this order:</p>
+        <input type="password" id="inputManagerPin" maxlength="8" placeholder="••••" style="font-size:24px;text-align:center;letter-spacing:6px;width:180px;padding:8px">
+        <div id="pinErrMsg" style="color:#e03131;font-size:13px;font-weight:700;margin-top:6px;display:none">Incorrect PIN! Access Denied.</div>
       </div>
 
-      <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Mayonnaise</div>
-      <div class="zus-options">
-        <button type="button" class="zus-btn ${selected.mayo==='No Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="No Mayo">No Mayo</button>
-        <button type="button" class="zus-btn ${selected.mayo==='Less Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="Less Mayo">Less Mayo</button>
-        <button type="button" class="zus-btn ${selected.mayo==='More Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="More Mayo">More Mayo</button>
+      <div class="modal-footer" style="display:flex;gap:8px">
+        <button type="button" class="ghost" style="flex:1" data-act="close_pin_modal">Cancel</button>
+        <button type="button" class="big danger" style="flex:1;min-height:46px;padding:10px" data-act="confirm_pin">Authorize</button>
       </div>
-
-      <input type="text" id="wzCustomText" placeholder="Other notes (e.g. Crispy / Sauce separate)" value="${esc(customText||'')}" style="width:100%;margin-top:10px">
     </div>
-  `;
+  </div>`;
+  modal.style.display = 'block';
+
+  setTimeout(() => {
+    const input = $('inputManagerPin');
+    if(input){
+      input.focus();
+      input.addEventListener('keydown', e => { if(e.key === 'Enter') checkManagerPin(); });
+    }
+  }, 100);
 }
 
+function checkManagerPin(){
+  const input = $('inputManagerPin');
+  const entered = input ? input.value.trim() : '';
+  const correct = S.managerPin || '9999';
+
+  if(entered === correct){
+    $('pinModal').style.display = 'none';
+    if(typeof pendingDeleteAction === 'function'){
+      pendingDeleteAction();
+    }
+    pendingDeleteAction = null;
+  } else {
+    const err = $('pinErrMsg');
+    if(err) err.style.display = 'block';
+    if(input){
+      input.value = '';
+      input.focus();
+    }
+  }
+}
+
+function secureSoftDeleteOrder(orderId){
+  requireManagerPin(() => {
+    const idx = S.orders.findIndex(o => o.id === orderId);
+    if(idx > -1){
+      const deletedOrder = S.orders[idx];
+      deletedOrder.deleted = true;
+      deletedOrder.deletedAt = Date.now();
+      deletedOrder.deletedBy = currentUser ? currentUser.email : 'Manager PIN';
+
+      S.deletedOrders = S.deletedOrders || [];
+      S.deletedOrders.push(deletedOrder);
+      S.orders.splice(idx, 1);
+
+      db.collection('orders').doc(orderId).update({ deleted: true, status: 'voided' }).catch(()=>{});
+
+      save();
+      render();
+      toast('Order securely voided & saved to Vault.');
+    }
+  });
+}
+
+function restoreOrderFromVault(orderId){
+  requireManagerPin(() => {
+    const idx = (S.deletedOrders || []).findIndex(o => o.id === orderId);
+    if(idx > -1){
+      const restored = S.deletedOrders[idx];
+      restored.deleted = false;
+      delete restored.deletedAt;
+      delete restored.deletedBy;
+      restored.status = 'completed';
+
+      S.orders.push(restored);
+      S.deletedOrders.splice(idx, 1);
+
+      db.collection('orders').doc(orderId).update({ deleted: false, status: 'completed' }).catch(()=>{});
+      save();
+      render();
+      toast('Order restored to active records!');
+    }
+  });
+}
+
+function delBtn(k,id){
+  return `<button class="ghost danger" data-act="request_del" data-k="${k}" data-id="${id}">Delete</button>`;
+}
+
+// ----------------- STEP-BY-STEP ORDER WIZARD -----------------
 function openWizard(category){
   if(category === 'burger'){
     activeWizard = {
@@ -893,10 +991,10 @@ function vOrder(){
   </div>`;
 }
 
-// ----------------- 2. LIVE KITCHEN (SPLIT COLUMNS) -----------------
+// ----------------- 2. LIVE KITCHEN -----------------
 function vLive(){
   const todayKey = dkey(Date.now());
-  const activeOrders = S.orders.filter(o => dkey(o.t) == todayKey && o.status != 'completed').sort((a,b) => b.t - a.t);
+  const activeOrders = (S.orders || []).filter(o => !o.deleted && dkey(o.t) == todayKey && o.status != 'completed').sort((a,b) => b.t - a.t);
   
   if(!activeOrders.length){
     return `<h2>Live Kitchen &amp; Queue</h2>
@@ -1155,7 +1253,7 @@ function vStaffClaim(){
 
 // ----------------- 4. TODAY SALES & METRICS -----------------
 function vDay(k){
-  const l = S.orders.filter(o => dkey(o.t) == k).sort((a,b) => b.t - a.t);
+  const l = (S.orders || []).filter(o => !o.deleted && dkey(o.t) == k).sort((a,b) => b.t - a.t);
   const s = sum(l);
   const c = {};
   l.forEach(o => (o.items || []).forEach(i => c[i.n] = (c[i.n] || 0) + (i.q || 1)));
@@ -1232,13 +1330,24 @@ function vToday(){ const k = dkey(Date.now()); return `<h2>Today <span class="mu
 // ----------------- 5. HISTORY -----------------
 function vHist(){
   if(selDay) return `<button class="ghost" data-act="back" style="margin-top:12px">← Back to history</button><h2>${selDay}</h2>` + vDay(selDay);
-  const months = {}; S.orders.forEach(o => { const d = dkey(o.t); if(d) (months[d.slice(0,7)] = months[d.slice(0,7)] || {})[d] = 1; });
-  const yrs = {}; Object.keys(months).forEach(m => yrs[m.slice(0,4)] = 1);
+  
+  const activeOrders = (S.orders || []).filter(o => !o.deleted);
+  const months = {}; 
+  activeOrders.forEach(o => { 
+    const d = dkey(o.t); 
+    if(d) (months[d.slice(0,7)] = months[d.slice(0,7)] || {})[d] = 1; 
+  });
+  
+  const yrs = {}; 
+  Object.keys(months).forEach(m => {
+    if(m) yrs[m.slice(0,4)] = 1;
+  });
+
   let h = '<h2>Sales &amp; Claims History</h2>';
-  if(!S.orders.length) return h + '<p class="mu">No sales recorded yet.</p>';
+  if(!activeOrders.length) return h + '<p class="mu">No active sales recorded yet.</p>';
 
   Object.keys(yrs).sort().reverse().forEach(y => {
-    const ys = sum(S.orders.filter(o => dkey(o.t).slice(0,4) == y));
+    const ys = sum(activeOrders.filter(o => dkey(o.t).slice(0,4) == y));
     h += `
     <div class="card" style="border:2px solid var(--bd)">
       <b style="font-size:18px">Year ${y}</b>
@@ -1255,13 +1364,13 @@ function vHist(){
     </div>`;
 
     Object.keys(months).filter(m => m.startsWith(y)).sort().reverse().forEach(m => {
-      const ms = sum(S.orders.filter(o => dkey(o.t).slice(0,7) == m));
+      const ms = sum(activeOrders.filter(o => dkey(o.t).slice(0,7) == m));
       h += `
-      <details>
-        <summary><b>${m}</b> — Customer: ${money(ms.custSalesTotal)} | Staff: ${money(ms.bossClaim)} | <b>Total: ${money(ms.grandTotal)}</b></summary>
+      <details open style="margin-bottom:10px">
+        <summary style="font-size:15px;padding:6px 0"><b>${m}</b> — Customer: ${money(ms.custSalesTotal)} | Staff: ${money(ms.bossClaim)} | <b>Total: ${money(ms.grandTotal)}</b></summary>
         <div class="mu" style="margin:4px 0 8px">${ms.n} items • Cash: ${money(ms.custCash)} • QR: ${money(ms.custQr)}</div>
         ${Object.keys(months[m]).sort().reverse().map(d => {
-          const ds = sum(S.orders.filter(o => dkey(o.t) == d));
+          const ds = sum(activeOrders.filter(o => dkey(o.t) == d));
           return `
           <div class="row">
             <button class="ghost" data-act="day" data-id="${d}">${d}</button>
@@ -1331,7 +1440,7 @@ function getDayClosing(dStr){
   if(rep.closing !== '' && rep.closing !== undefined && !isNaN(parseFloat(rep.closing))){
     return parseFloat(rep.closing);
   }
-  const dayOrders = (S.orders || []).filter(o => dkey(o.t) == dStr);
+  const dayOrders = (S.orders || []).filter(o => !o.deleted && dkey(o.t) == dStr);
   const s = sum(dayOrders);
   const op = parseFloat(rep.opening) || 0;
   const pi = parseFloat(rep.paidIn) || 0;
@@ -1369,7 +1478,7 @@ function vCash(){
     }
   }
 
-  const dayOrders = S.orders.filter(o => dkey(o.t) == curCashDate);
+  const dayOrders = (S.orders || []).filter(o => !o.deleted && dkey(o.t) == curCashDate);
   const s = sum(dayOrders);
   const op = parseFloat(cr.opening) || 0;
   const pi = parseFloat(cr.paidIn) || 0;
@@ -1410,8 +1519,11 @@ function vCash(){
   <button class="whatsapp-btn" data-act="copycashwa" style="margin-top:10px">📱 Copy WhatsApp Laporan Cash</button>`;
 }
 
-// ----------------- 8. SETTINGS -----------------
+// ----------------- 8. SETTINGS & RECOVERY TOOL -----------------
 function vSet(){
+  const deletedCount = (S.deletedOrders || []).length;
+  const activeCount = (S.orders || []).filter(o => !o.deleted).length;
+
   return `
   <h2>Customer Link (For Room Online Orders)</h2>
   <div class="card">
@@ -1422,9 +1534,44 @@ function vSet(){
   <h2>Database Status &amp; Records</h2>
   <div class="card" style="background:rgba(32,201,151,0.06);border:1.5px solid var(--ok)">
     <div class="row">
-      <span><b>Total Orders in Database:</b></span>
-      <b style="font-size:18px;color:var(--ok)">${S.orders.length} orders loaded</b>
+      <span><b>Total Orders Loaded:</b></span>
+      <b style="font-size:18px;color:var(--ok)">${activeCount} orders</b>
     </div>
+    <p class="mu" style="font-size:12px;margin:6px 0 10px">All orders from both 'stall/data' and 'orders' collections are automatically merged.</p>
+    <button class="ghost" data-act="force_scan_cloud" style="color:var(--blue);font-weight:bold">⚡ Sync &amp; Reload Cloud Orders</button>
+  </div>
+
+  <h2>🔐 Security &amp; Manager PIN</h2>
+  <div class="card">
+    <p class="mu" style="margin-top:0">Order deletion is protected. Regular staff cannot delete orders without this 4-digit PIN.</p>
+    <div class="row">
+      <span><b>Current Manager PIN:</b></span>
+      <input type="text" id="changePinInput" value="${esc(S.managerPin || '9999')}" style="width:110px;text-align:center;font-weight:bold">
+      <button class="ghost" data-act="save_new_pin">Save PIN</button>
+    </div>
+  </div>
+
+  <h2>🗄️ Deleted Orders Vault (${deletedCount})</h2>
+  <div class="card">
+    <p class="mu" style="margin-top:0">Orders deleted using the PIN are never erased. They are archived here and can be restored anytime by the boss/developer.</p>
+    <button class="ghost" data-act="toggle_vault_view" style="font-weight:bold;color:var(--claim)">
+      ${showDeletedVault ? 'Hide Deleted Orders Vault' : '🔓 Open Deleted Orders Vault'}
+    </button>
+    ${showDeletedVault ? `
+      <div style="margin-top:12px;border-top:1px dashed var(--bd);padding-top:10px">
+        ${(S.deletedOrders || []).map(o => `
+          <div style="background:var(--bg);padding:10px;border-radius:10px;margin-bottom:8px">
+            <div class="row">
+              <b>${esc(o.cust || 'Customer')} — ${money(o.total)}</b>
+              <button class="ghost" style="color:var(--ok);font-size:12px" data-act="restore_from_vault" data-id="${o.id}">♻️ Restore Order</button>
+            </div>
+            <div class="mu" style="font-size:12px">
+              Deleted on ${o.deletedAt ? new Date(o.deletedAt).toLocaleString() : 'N/A'} by ${esc(o.deletedBy || 'Manager PIN')}
+            </div>
+          </div>
+        `).join('') || '<div class="mu">No orders in vault.</div>'}
+      </div>
+    ` : ''}
   </div>
 
   <h2>Menu &amp; Base Prices</h2>
@@ -1453,7 +1600,7 @@ function vSet(){
 
 function render(){
   if(!currentUser) return;
-  const activeOrdersCount = S.orders.filter(o => dkey(o.t) == dkey(Date.now()) && o.status != 'completed').length;
+  const activeOrdersCount = (S.orders || []).filter(o => !o.deleted && dkey(o.t) == dkey(Date.now()) && o.status != 'completed').length;
   const T = [
     ['order', '🍔 Order'],
     ['live', `🍳 Live ${activeOrdersCount > 0 ? `<span class="badge-count">${activeOrdersCount}</span>` : ''}`],
@@ -1483,8 +1630,10 @@ document.addEventListener('input', e => {
 document.addEventListener('click', async e => {
   if(e.target.id === 'wizardOverlay'){ activeWizard = null; renderWizardModal(); return; }
   if(e.target.id === 'editLiveOverlay'){ editingLiveOrder = null; renderEditLiveModal(); return; }
+  if(e.target.id === 'pinOverlay'){ $('pinModal').style.display = 'none'; pendingDeleteAction = null; return; }
   if(e.target.closest('#wizardSheet') && !e.target.closest('[data-act]')){ return; }
   if(e.target.closest('#editLiveSheet') && !e.target.closest('[data-act]')){ return; }
+  if(e.target.closest('#pinSheet') && !e.target.closest('[data-act]')){ return; }
 
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act, id = b.dataset.id;
@@ -1496,10 +1645,10 @@ document.addEventListener('click', async e => {
     return;
   }
   if(a=='logout'){ await auth.signOut(); return; }
-  if(a=='tab'){ tab = b.dataset.t; selDay = null; armed = null; }
+  if(a=='tab'){ tab = b.dataset.t; selDay = null; }
   else if(a=='settype'){ orderType = b.dataset.val; render(); }
 
-  // Wizard Handlers
+  // Wizard Launchers
   else if(a=='start_wizard'){ openWizard(b.dataset.val); }
   else if(a=='close_wizard'){ activeWizard = null; renderWizardModal(); }
   else if(a=='wz_meat'){ if(activeWizard){ activeWizard.meat = b.dataset.val; renderWizardModal(); } }
@@ -1766,20 +1915,52 @@ document.addEventListener('click', async e => {
     render();
   }
 
-  // Deletions & Misc
+  // ----------------- SECURITY PIN / VAULT DELETIONS -----------------
+  else if(a=='request_del'){
+    const k = b.dataset.k;
+    if(k === 'order'){
+      secureSoftDeleteOrder(id);
+    } else if(k === 'menu'){
+      requireManagerPin(() => {
+        S.menu = S.menu.filter(o => o.id != id);
+        save();
+        render();
+      });
+    }
+  }
+  else if(a=='close_pin_modal'){
+    $('pinModal').style.display = 'none';
+    pendingDeleteAction = null;
+  }
+  else if(a=='confirm_pin'){
+    checkManagerPin();
+  }
+  else if(a=='save_new_pin'){
+    const pinInput = $('changePinInput');
+    const newPin = pinInput ? pinInput.value.trim() : '';
+    if(newPin.length < 4){ alert('PIN must be at least 4 digits!'); return; }
+    requireManagerPin(() => {
+      S.managerPin = newPin;
+      save();
+      toast('Manager PIN updated successfully!');
+    });
+  }
+  else if(a=='toggle_vault_view'){
+    requireManagerPin(() => {
+      showDeletedVault = !showDeletedVault;
+      render();
+    });
+  }
+  else if(a=='restore_from_vault'){
+    restoreOrderFromVault(id);
+  }
+  else if(a=='force_scan_cloud'){
+    autoRestoreAllOrders();
+  }
+
+  // Navigation & Reports
   else if(a=='day') selDay = id;
   else if(a=='back') selDay = null;
-  else if(a=='del'){
-    const k = b.dataset.k;
-    if(armed != k+id){ armed = k+id; render(); return; }
-    armed = null;
-    if(k=='order'){
-      S.orders = S.orders.filter(o => o.id != id);
-      db.collection('orders').doc(id).delete().catch(()=>{});
-    }
-    if(k=='menu') S.menu = S.menu.filter(o => o.id != id);
-    save();
-  }
   else if(a=='addmenu'){
     const n = $('mn').value.trim(), p = parseFloat($('mp').value);
     if(!n || isNaN(p)) return toast('Enter name and price');
@@ -1799,7 +1980,7 @@ document.addEventListener('click', async e => {
   else if(a=='copycashwa'){
     S.cashReports = S.cashReports || {};
     const cr = S.cashReports[curCashDate] || { opening: '', closing: '', paidOut: '', paidIn: '' };
-    const dayOrders = S.orders.filter(o => dkey(o.t) == curCashDate);
+    const dayOrders = (S.orders || []).filter(o => !o.deleted && dkey(o.t) == curCashDate);
     const s = sum(dayOrders);
     const opVal = cr.opening !== '' ? cr.opening : (getPreviousClosing(curCashDate) !== null ? getPreviousClosing(curCashDate).toFixed(2) : '');
     const op = parseFloat(opVal) || 0, pi = parseFloat(cr.paidIn) || 0, po = parseFloat(cr.paidOut) || 0;

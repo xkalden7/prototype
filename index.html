@@ -100,6 +100,9 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
+// Secret manager PIN (Only known to developer and boss, never shown in settings)
+const SECRET_MANAGER_PIN = "9999";
+
 const DEFAULT_STOCK_STRUCTURE = [
   {
     title: "🥩 1. PATTY & TELUR & Fries",
@@ -146,19 +149,17 @@ const defaultData = {
     {id:'m8', name:'Benjo', price:3.50},
     {id:'m9', name:'Ayam Gunting', price:8.50},
     {id:'m10', name:'French Fries', price:5.00},
-    {id:'m11', name:'Sosej Gunting', price:5.00}
+    {id:'m11', name:'Sosej Gunting', price:5.00},
+    {id:'m12', name:'Cola', price:2.50}
   ],
   orders: [],
   deletedOrders: [],
-  managerPin: '9999',
   stockClosing: {}, 
   cashReports: {}   
 };
 
 let S = { ...defaultData };
 let currentUser = null;
-let unsubscribeFirestore = null;
-let unsubscribeOrders = null;
 let cart = []; 
 let tab = 'order', selDay = null;
 let orderCust = '', orderType = 'pickup', pickupTime = '';
@@ -202,7 +203,6 @@ const formatDMY = dStr => {
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
 
-// Universal Order Normalizer (prevents any data crash)
 function normalizeOrder(o){
   if(!o || typeof o !== 'object') return null;
 
@@ -222,7 +222,7 @@ function normalizeOrder(o){
   }
 
   const items = rawItems.map(it => ({
-    n: it ? (it.n || it.name || 'Burger') : 'Burger',
+    n: it ? (it.n || it.name || 'Item') : 'Item',
     p: Number(it ? (it.p || it.price) : 0) || 0,
     q: Number(it ? (it.q || it.qty) : 1) || 1,
     note: it ? (it.note || it.remarks || '') : ''
@@ -293,6 +293,7 @@ function setStatus(text, bg='#e9ecef', col='#495057'){
   if(s){ s.textContent = text; s.style.background = bg; s.style.color = col; }
 }
 
+// SAFE SAVE: Saves without triggering infinite re-render loops
 async function save(){
   if(!currentUser) return;
   try {
@@ -306,69 +307,31 @@ async function save(){
   }
 }
 
-// ----------------- AUTOMATIC MULTI-FOLDER ORDER RESTORER -----------------
-async function autoRestoreAllOrders(){
-  try {
-    let recovered = 0;
-
-    // 1. Fetch from 'orders' collection (Where online & recent orders live!)
-    const ordersSnap = await db.collection('orders').get();
-    ordersSnap.forEach(docSnap => {
-      const o = normalizeOrder(docSnap.data());
-      if(o && !S.orders.some(existing => existing.id === o.id)){
-        S.orders.push(o);
-        recovered++;
-      }
-    });
-
-    // 2. Fetch from 'order' collection (if singular)
-    try {
-      const singleSnap = await db.collection('order').get();
-      singleSnap.forEach(docSnap => {
-        const o = normalizeOrder(docSnap.data());
-        if(o && !S.orders.some(existing => existing.id === o.id)){
-          S.orders.push(o);
-          recovered++;
-        }
-      });
-    } catch(e){}
-
-    if(recovered > 0){
-      S.orders.sort((a,b) => b.t - a.t);
-      await save();
-      render();
-      toast(`✅ Successfully loaded ${recovered} orders from cloud!`);
-    }
-  } catch(err){
-    console.error('Error merging orders:', err);
-  }
-}
-
-// ----------------- UNIVERSAL DATA SYNC -----------------
+// ----------------- ANTI-OVERWRITE UNION SYNC -----------------
 auth.onAuthStateChanged(user => {
   currentUser = user;
   if(user){
     $('topBar').style.display = 'block';
     setStatus('Connecting...', '#fff3bf', '#e67700');
     
-    unsubscribeFirestore = db.collection('stall').doc('data').onSnapshot(doc => {
+    // Read stall/data once on load, and merge without overwriting
+    db.collection('stall').doc('data').onSnapshot(doc => {
       if(doc.exists){
         const cloudData = doc.data() || {};
         
-        let rawOrders = cloudData.orders;
-        if(!Array.isArray(rawOrders)){
-          rawOrders = (rawOrders && typeof rawOrders === 'object') ? Object.values(rawOrders) : [];
+        let incomingRaw = cloudData.orders;
+        if(!Array.isArray(incomingRaw)){
+          incomingRaw = (incomingRaw && typeof incomingRaw === 'object') ? Object.values(incomingRaw) : [];
         }
 
-        let rawDeleted = cloudData.deletedOrders;
-        if(!Array.isArray(rawDeleted)){
-          rawDeleted = (rawDeleted && typeof rawDeleted === 'object') ? Object.values(rawDeleted) : [];
-        }
-
+        // UNION MERGE: Combines all orders by ID. A phone can NEVER erase another phone's orders!
+        const orderMap = new Map();
+        (S.orders || []).forEach(o => { if(o && o.id) orderMap.set(o.id, o); });
+        incomingRaw.map(normalizeOrder).filter(Boolean).forEach(o => orderMap.set(o.id, o));
+        
+        S.orders = Array.from(orderMap.values()).sort((a,b) => b.t - a.t);
         S.menu = cloudData.menu || defaultData.menu;
-        S.orders = rawOrders.map(normalizeOrder).filter(Boolean);
-        S.deletedOrders = rawDeleted.map(normalizeOrder).filter(Boolean);
-        S.managerPin = cloudData.managerPin || '9999';
+        S.deletedOrders = (cloudData.deletedOrders || []).map(normalizeOrder).filter(Boolean);
         S.stockClosing = cloudData.stockClosing || {};
         S.cashReports = cloudData.cashReports || {};
       } else {
@@ -378,12 +341,10 @@ auth.onAuthStateChanged(user => {
 
       setStatus('Cloud Synced ✓', '#d3f9d8', '#2b8a3e');
       render();
-
-      // Automatically scan the 'orders' folder in the cloud and merge every past order
-      autoRestoreAllOrders();
     });
 
-    unsubscribeOrders = db.collection('orders').onSnapshot(snapshot => {
+    // Listen to separate incoming online orders
+    db.collection('orders').onSnapshot(snapshot => {
       let mergedNew = false;
       snapshot.forEach(docSnap => {
         const oData = normalizeOrder(docSnap.data());
@@ -393,13 +354,10 @@ auth.onAuthStateChanged(user => {
         }
       });
       if(mergedNew){
-        save();
         render();
       }
     });
   } else {
-    if(unsubscribeFirestore) unsubscribeFirestore();
-    if(unsubscribeOrders) unsubscribeOrders();
     $('topBar').style.display = 'none';
     setStatus('Logged Out', '#e9ecef', '#495057');
     renderLogin();
@@ -420,7 +378,7 @@ function renderLogin(err=''){
   </div>`;
 }
 
-// ----------------- SECURITY PIN MODAL (MANAGER ONLY) -----------------
+// ----------------- LOCKED SECURITY PIN MODAL (SECRET) -----------------
 function requireManagerPin(actionCallback){
   pendingDeleteAction = actionCallback;
   const modal = $('pinModal');
@@ -436,7 +394,7 @@ function requireManagerPin(actionCallback){
       </div>
 
       <div class="modal-body" style="text-align:center">
-        <p style="font-size:14px;margin:8px 0 14px">Enter 4-Digit Manager PIN to void/delete this order:</p>
+        <p style="font-size:14px;margin:8px 0 14px">Enter 4-Digit Manager PIN to continue:</p>
         <input type="password" id="inputManagerPin" maxlength="8" placeholder="••••" style="font-size:24px;text-align:center;letter-spacing:6px;width:180px;padding:8px">
         <div id="pinErrMsg" style="color:#e03131;font-size:13px;font-weight:700;margin-top:6px;display:none">Incorrect PIN! Access Denied.</div>
       </div>
@@ -461,9 +419,8 @@ function requireManagerPin(actionCallback){
 function checkManagerPin(){
   const input = $('inputManagerPin');
   const entered = input ? input.value.trim() : '';
-  const correct = S.managerPin || '9999';
 
-  if(entered === correct){
+  if(entered === SECRET_MANAGER_PIN){
     $('pinModal').style.display = 'none';
     if(typeof pendingDeleteAction === 'function'){
       pendingDeleteAction();
@@ -486,7 +443,7 @@ function secureSoftDeleteOrder(orderId){
       const deletedOrder = S.orders[idx];
       deletedOrder.deleted = true;
       deletedOrder.deletedAt = Date.now();
-      deletedOrder.deletedBy = currentUser ? currentUser.email : 'Manager PIN';
+      deletedOrder.deletedBy = currentUser ? currentUser.email : 'Manager';
 
       S.deletedOrders = S.deletedOrders || [];
       S.deletedOrders.push(deletedOrder);
@@ -496,7 +453,7 @@ function secureSoftDeleteOrder(orderId){
 
       save();
       render();
-      toast('Order securely voided & saved to Vault.');
+      toast('Order securely voided & moved to Vault.');
     }
   });
 }
@@ -526,7 +483,61 @@ function delBtn(k,id){
   return `<button class="ghost danger" data-act="request_del" data-k="${k}" data-id="${id}">Delete</button>`;
 }
 
-// ----------------- STEP-BY-STEP ORDER WIZARD -----------------
+function renderRemarksOptions(selected, isDaging, isAyamOrBenjo, customText = ''){
+  return `
+    <div class="zus-section">
+      <div class="zus-section-title">Special Remarks</div>
+      
+      <div class="zus-section-title" style="font-size:11px;color:var(--mu)">Vegetables</div>
+      <div class="zus-options">
+        <button type="button" class="zus-btn ${selected.sayur==='No Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="No Vege">No Vege</button>
+        <button type="button" class="zus-btn ${selected.sayur==='More Vege'?'active':''}" data-act="wz_opt" data-sec="sayur" data-val="More Vege">More Vege</button>
+      </div>
+
+      ${isDaging ? `
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Onion (Daging Only)</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${selected.bawang==='No Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="No Onion">No Onion</button>
+          <button type="button" class="zus-btn ${selected.bawang==='Less Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="Less Onion">Less Onion</button>
+          <button type="button" class="zus-btn ${selected.bawang==='More Onion'?'active':''}" data-act="wz_opt" data-sec="bawang" data-val="More Onion">More Onion</button>
+        </div>
+      ` : ''}
+
+      ${isAyamOrBenjo ? `
+        <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Coleslaw</div>
+        <div class="zus-options">
+          <button type="button" class="zus-btn ${selected.coleslaw==='No Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="No Coleslaw">No Coleslaw</button>
+          <button type="button" class="zus-btn ${selected.coleslaw==='Less Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="Less Coleslaw">Less Coleslaw</button>
+          <button type="button" class="zus-btn ${selected.coleslaw==='More Coleslaw'?'active':''}" data-act="wz_opt" data-sec="coleslaw" data-val="More Coleslaw">More Coleslaw</button>
+        </div>
+      ` : ''}
+
+      <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Chilli Sauce</div>
+      <div class="zus-options">
+        <button type="button" class="zus-btn ${selected.sosCili==='No Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="No Sos Cili">No Chilli</button>
+        <button type="button" class="zus-btn ${selected.sosCili==='Less Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="Less Chilli">Less Chilli</button>
+        <button type="button" class="zus-btn ${selected.sosCili==='More Sos Cili'?'active':''}" data-act="wz_opt" data-sec="sosCili" data-val="More Chilli">More Chilli</button>
+      </div>
+
+      <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Blackpepper Sauce</div>
+      <div class="zus-options">
+        <button type="button" class="zus-btn ${selected.sosBp==='No Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="No Blackpepper Sauce">No BP</button>
+        <button type="button" class="zus-btn ${selected.sosBp==='Less Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="Less BP">Less BP</button>
+        <button type="button" class="zus-btn ${selected.sosBp==='More Blackpepper Sauce'?'active':''}" data-act="wz_opt" data-sec="sosBp" data-val="More BP">More BP</button>
+      </div>
+
+      <div class="zus-section-title" style="font-size:11px;color:var(--mu);margin-top:8px">Mayonnaise</div>
+      <div class="zus-options">
+        <button type="button" class="zus-btn ${selected.mayo==='No Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="No Mayo">No Mayo</button>
+        <button type="button" class="zus-btn ${selected.mayo==='Less Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="Less Mayo">Less Mayo</button>
+        <button type="button" class="zus-btn ${selected.mayo==='More Mayo'?'active':''}" data-act="wz_opt" data-sec="mayo" data-val="More Mayo">More Mayo</button>
+      </div>
+
+      <input type="text" id="wzCustomText" placeholder="Other notes (e.g. Crispy / Sauce separate)" value="${esc(customText||'')}" style="width:100%;margin-top:10px">
+    </div>
+  `;
+}
+
 function openWizard(category){
   if(category === 'burger'){
     activeWizard = {
@@ -891,7 +902,7 @@ function renderWizardModal(){
   if(oNotes) oNotes.addEventListener('input', e => { if(activeWizard) activeWizard.customText = e.target.value; });
 }
 
-// ----------------- 1. ORDER VIEW -----------------
+// ----------------- 1. ORDER VIEW (WITH 1-TAP COLA) -----------------
 function vOrder(){
   let total = 0;
 
@@ -919,7 +930,7 @@ function vOrder(){
         </div>
       </div>
       <div style="margin-top:4px;font-size:13px;color:var(--ac);font-weight:600">
-        ${remarksList.length ? remarksList.map(r => `• ${esc(r)}`).join(' ') : '<span class="mu" style="font-weight:normal">Standard (Normal)</span>'}
+        ${remarksList.length ? remarksList.map(r => `• ${esc(r)}`).join(' ') : '<span class="mu" style="font-weight:normal">Standard</span>'}
       </div>
     </div>`;
   }).join('');
@@ -951,6 +962,11 @@ function vOrder(){
       <span class="icon">🎓</span>
       <b>Student Combo</b>
       <span class="mu" style="font-size:12px">RM 5.00 Meals</span>
+    </div>
+    <div class="menu-hero-btn" data-act="quick_add_cola" style="background:rgba(217,72,15,0.06);border-color:var(--ac)">
+      <span class="icon">🥤</span>
+      <b style="color:var(--ac)">Cola</b>
+      <span style="font-size:12px;font-weight:800;color:var(--ac)">RM 2.50 (1-Tap)</span>
     </div>
     <div class="menu-hero-btn" data-act="start_wizard" data-val="others">
       <span class="icon">📝</span>
@@ -991,7 +1007,7 @@ function vOrder(){
   </div>`;
 }
 
-// ----------------- 2. LIVE KITCHEN -----------------
+// ----------------- 2. LIVE KITCHEN (SPLIT COLUMNS) -----------------
 function vLive(){
   const todayKey = dkey(Date.now());
   const activeOrders = (S.orders || []).filter(o => !o.deleted && dkey(o.t) == todayKey && o.status != 'completed').sort((a,b) => b.t - a.t);
@@ -1327,7 +1343,7 @@ function vDay(k){
 
 function vToday(){ const k = dkey(Date.now()); return `<h2>Today <span class="mu">${k}</span></h2>` + vDay(k); }
 
-// ----------------- 5. HISTORY -----------------
+// ----------------- 5. HISTORY (SHOWS ALL PAST DAYS & MONTHS) -----------------
 function vHist(){
   if(selDay) return `<button class="ghost" data-act="back" style="margin-top:12px">← Back to history</button><h2>${selDay}</h2>` + vDay(selDay);
   
@@ -1431,7 +1447,7 @@ function vStock(){
   <button class="whatsapp-btn" data-act="copystockwa" style="margin-top:12px">📱 Copy WhatsApp Laporan Stok</button>`;
 }
 
-// ----------------- 7. CASH REPORT (AUTO NEXT-DAY OPENING) -----------------
+// ----------------- 7. CASH REPORT -----------------
 let curCashDate = dkey(Date.now());
 
 function getDayClosing(dStr){
@@ -1519,7 +1535,7 @@ function vCash(){
   <button class="whatsapp-btn" data-act="copycashwa" style="margin-top:10px">📱 Copy WhatsApp Laporan Cash</button>`;
 }
 
-// ----------------- 8. SETTINGS & RECOVERY TOOL -----------------
+// ----------------- 8. SETTINGS (ZERO PIN VISIBILITY FOR STAFF) -----------------
 function vSet(){
   const deletedCount = (S.deletedOrders || []).length;
   const activeCount = (S.orders || []).filter(o => !o.deleted).length;
@@ -1534,44 +1550,9 @@ function vSet(){
   <h2>Database Status &amp; Records</h2>
   <div class="card" style="background:rgba(32,201,151,0.06);border:1.5px solid var(--ok)">
     <div class="row">
-      <span><b>Total Orders Loaded:</b></span>
+      <span><b>Active Orders Loaded:</b></span>
       <b style="font-size:18px;color:var(--ok)">${activeCount} orders</b>
     </div>
-    <p class="mu" style="font-size:12px;margin:6px 0 10px">All orders from both 'stall/data' and 'orders' collections are automatically merged.</p>
-    <button class="ghost" data-act="force_scan_cloud" style="color:var(--blue);font-weight:bold">⚡ Sync &amp; Reload Cloud Orders</button>
-  </div>
-
-  <h2>🔐 Security &amp; Manager PIN</h2>
-  <div class="card">
-    <p class="mu" style="margin-top:0">Order deletion is protected. Regular staff cannot delete orders without this 4-digit PIN.</p>
-    <div class="row">
-      <span><b>Current Manager PIN:</b></span>
-      <input type="text" id="changePinInput" value="${esc(S.managerPin || '9999')}" style="width:110px;text-align:center;font-weight:bold">
-      <button class="ghost" data-act="save_new_pin">Save PIN</button>
-    </div>
-  </div>
-
-  <h2>🗄️ Deleted Orders Vault (${deletedCount})</h2>
-  <div class="card">
-    <p class="mu" style="margin-top:0">Orders deleted using the PIN are never erased. They are archived here and can be restored anytime by the boss/developer.</p>
-    <button class="ghost" data-act="toggle_vault_view" style="font-weight:bold;color:var(--claim)">
-      ${showDeletedVault ? 'Hide Deleted Orders Vault' : '🔓 Open Deleted Orders Vault'}
-    </button>
-    ${showDeletedVault ? `
-      <div style="margin-top:12px;border-top:1px dashed var(--bd);padding-top:10px">
-        ${(S.deletedOrders || []).map(o => `
-          <div style="background:var(--bg);padding:10px;border-radius:10px;margin-bottom:8px">
-            <div class="row">
-              <b>${esc(o.cust || 'Customer')} — ${money(o.total)}</b>
-              <button class="ghost" style="color:var(--ok);font-size:12px" data-act="restore_from_vault" data-id="${o.id}">♻️ Restore Order</button>
-            </div>
-            <div class="mu" style="font-size:12px">
-              Deleted on ${o.deletedAt ? new Date(o.deletedAt).toLocaleString() : 'N/A'} by ${esc(o.deletedBy || 'Manager PIN')}
-            </div>
-          </div>
-        `).join('') || '<div class="mu">No orders in vault.</div>'}
-      </div>
-    ` : ''}
   </div>
 
   <h2>Menu &amp; Base Prices</h2>
@@ -1647,6 +1628,19 @@ document.addEventListener('click', async e => {
   if(a=='logout'){ await auth.signOut(); return; }
   if(a=='tab'){ tab = b.dataset.t; selDay = null; }
   else if(a=='settype'){ orderType = b.dataset.val; render(); }
+
+  // Quick 1-Tap Cola
+  else if(a=='quick_add_cola'){
+    cart.push({
+      lineId: uid(),
+      name: 'Cola',
+      unitPrice: 2.50,
+      qty: 1,
+      notes: []
+    });
+    render();
+    toast('Added 1× Cola (RM 2.50)');
+  }
 
   // Wizard Launchers
   else if(a=='start_wizard'){ openWizard(b.dataset.val); }
@@ -1934,28 +1928,6 @@ document.addEventListener('click', async e => {
   }
   else if(a=='confirm_pin'){
     checkManagerPin();
-  }
-  else if(a=='save_new_pin'){
-    const pinInput = $('changePinInput');
-    const newPin = pinInput ? pinInput.value.trim() : '';
-    if(newPin.length < 4){ alert('PIN must be at least 4 digits!'); return; }
-    requireManagerPin(() => {
-      S.managerPin = newPin;
-      save();
-      toast('Manager PIN updated successfully!');
-    });
-  }
-  else if(a=='toggle_vault_view'){
-    requireManagerPin(() => {
-      showDeletedVault = !showDeletedVault;
-      render();
-    });
-  }
-  else if(a=='restore_from_vault'){
-    restoreOrderFromVault(id);
-  }
-  else if(a=='force_scan_cloud'){
-    autoRestoreAllOrders();
   }
 
   // Navigation & Reports

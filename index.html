@@ -24,7 +24,7 @@ button{font:inherit;cursor:pointer;border-radius:10px}
 
 .row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
 .q{display:flex;align-items:center;gap:6px}
-.sm{border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;width:40px;height:40px;font-size:18px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.sm{border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;width:38px;height:38px;font-size:18px;font-weight:bold;display:flex;align-items:center;justify-content:center}
 .big{flex:1;border:0;border-radius:12px;padding:16px;font-size:16px;font-weight:800;color:#fff;text-align:center;min-height:54px}
 .cash{background:var(--ok)}.qr{background:var(--blue)}
 .ghost{background:none;border:1.5px solid var(--bd);color:var(--mu);border-radius:10px;padding:8px 14px;font-weight:600}
@@ -100,40 +100,77 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-// Secret manager PIN (Only known to developer and boss, never shown in settings)
-const SECRET_MANAGER_PIN = "9999";
+// ----------------- SECRET MANAGER PIN -----------------
+const SECRET_MANAGER_PIN = "9999"; 
 
 const DEFAULT_STOCK_STRUCTURE = [
   {
-    title: "🥩 1. PATTY & TELUR & Fries",
+    title: "🥩 1. PATTY & TELUR & FRIES",
     items: [
-      "Patty Burger Ayam", "Patty Burger Daging", "Patty Crispy Original", 
-      "Patty Crispy Hot & Spicy", "Telur Ayam", "Curly Fries", "French Fries", "Ayam Gunting", "Sosej"
+      "Patty Burger Ayam", 
+      "Patty Burger Daging", 
+      "Telur Ayam", 
+      "French Fries", 
+      "Ayam Gunting", 
+      "Sosej gunting"
     ]
   },
   {
     title: "🍞 2. ROTI & CHEESE",
-    items: ["Roti Burger", "Cheddar Cheese", "Sos Cheese"]
+    items: [
+      "Roti Burger", 
+      "Cheddar Cheese", 
+      "Sos Cheese"
+    ]
   },
   {
     title: "🥬 3. SAYURAN & TOPPING",
-    items: ["Kubis", "Lettuce", "Bawang Holland"]
+    items: [
+      "Kubis", 
+      "Lettuce", 
+      "Bawang Holland"
+    ]
   },
   {
     title: "🥫 4. SOS & BAHAN MASAKAN",
     items: [
-      "Sos Blackpepper Ramly", "Sos Cili", "Mayonis", "Sos Tiram", 
-      "Maggi Seasoning", "Marjerin", "Gula", "Cuka Putih", 
-      "Serbuk Lada Hitam", "Serbuk Lada Putih", "Serbuk Tomyam", "Serbuk Cheese"
+      "Sos Blackpepper Ramly", 
+      "Sos Cili", 
+      "Mayonis", 
+      "Sos Tiram", 
+      "Maggi Seasoning", 
+      "Marjerin", 
+      "Gula", 
+      "Garam", 
+      "Cuka Putih", 
+      "Serbuk Lada Hitam", 
+      "Serbuk Lada Putih", 
+      "Serbuk Tomyam", 
+      "Serbuk Cheese", 
+      "Serbuk Cili"
     ]
   },
   {
-    title: "🔥 5. GAS & PERALATAN OPERASI",
-    items: ["Tong Gas Penuh", "Tong Gas Sedang Digunakan", "Tong Gas Kosong"]
+    title: "🔥 5. GAS",
+    items: [
+      "Tong Gas Penuh", 
+      "Tong Gas Sedang Digunakan", 
+      "Tong Gas Kosong"
+    ]
   },
   {
     title: "📦 6. BARANG PEMBUNGKUSAN",
-    items: ["Kertas Bungkus Burger", "Plastik Bungkus", "Paper Beg Kecil", "Paper Bag Besar"]
+    items: [
+      "Kertas Bungkus Burger", 
+      "Plastik Bungkus", 
+      "Paper Beg Kecil", 
+      "Paper Bag Besar", 
+      "Paper Bag Putih", 
+      "Kotak putih besar", 
+      "Kotak putih Kecil", 
+      "Lidi penyucuk", 
+      "Tissue tangan"
+    ]
   }
 ];
 
@@ -152,13 +189,11 @@ const defaultData = {
     {id:'m11', name:'Sosej Gunting', price:5.00},
     {id:'m12', name:'Cola', price:2.50}
   ],
-  orders: [],
-  deletedOrders: [],
   stockClosing: {}, 
   cashReports: {}   
 };
 
-let S = { ...defaultData };
+let S = { ...defaultData, orders: [], deletedOrders: [] };
 let currentUser = null;
 let cart = []; 
 let tab = 'order', selDay = null;
@@ -202,6 +237,27 @@ const formatDMY = dStr => {
 
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
+
+function adjustStockVal(val, delta){
+  val = (val || '').trim();
+  if(!val || val === '-'){
+    return delta > 0 ? `${delta}` : '0';
+  }
+  const match = val.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+  if(match){
+    let num = parseFloat(match[1]);
+    const unit = match[2];
+    num = Math.max(0, +(num + delta).toFixed(2));
+    return unit ? `${num} ${unit}` : `${num}`;
+  }
+  const firstNum = val.match(/(\d+)/);
+  if(firstNum){
+    let num = parseInt(firstNum[1]);
+    let newNum = Math.max(0, num + delta);
+    return val.replace(/\d+/, newNum);
+  }
+  return val;
+}
 
 function normalizeOrder(o){
   if(!o || typeof o !== 'object') return null;
@@ -293,69 +349,83 @@ function setStatus(text, bg='#e9ecef', col='#495057'){
   if(s){ s.textContent = text; s.style.background = bg; s.style.color = col; }
 }
 
-// SAFE SAVE: Saves without triggering infinite re-render loops
-async function save(){
+// ----------------- ZERO-OVERWRITE SAVE -----------------
+// saveSettings() ONLY saves menu, stock, cashReports. It NEVER overwrites orders!
+async function saveSettings(){
   if(!currentUser) return;
   try {
     setStatus('Saving...', '#fff3bf', '#e67700');
-    await db.collection('stall').doc('data').set(S);
+    await db.collection('stall').doc('data').set({
+      menu: S.menu,
+      stockClosing: S.stockClosing,
+      cashReports: S.cashReports
+    }, { merge: true });
     setStatus('Cloud Synced ✓', '#d3f9d8', '#2b8a3e');
   } catch(e) {
     console.error(e);
     setStatus('Save Error', '#ffe3e3', '#c92a2a');
-    toast('Error saving to cloud');
   }
 }
 
-// ----------------- ANTI-OVERWRITE UNION SYNC -----------------
+// saveOrderToCloud() ONLY writes this specific order. It is IMPOSSIBLE to overwrite past orders!
+async function saveOrderToCloud(orderObj){
+  try {
+    setStatus('Saving Order...', '#fff3bf', '#e67700');
+    await db.collection('orders').doc(orderObj.id).set(orderObj);
+    setStatus('Cloud Synced ✓', '#d3f9d8', '#2b8a3e');
+  } catch(e) {
+    console.error(e);
+    toast('Error saving order to cloud');
+  }
+}
+
+// ----------------- REAL-TIME INDIVIDUAL ORDER SYNC -----------------
 auth.onAuthStateChanged(user => {
   currentUser = user;
   if(user){
     $('topBar').style.display = 'block';
     setStatus('Connecting...', '#fff3bf', '#e67700');
     
-    // Read stall/data once on load, and merge without overwriting
+    // 1. Sync Settings & Stock (Without touching orders)
     db.collection('stall').doc('data').onSnapshot(doc => {
       if(doc.exists){
         const cloudData = doc.data() || {};
-        
-        let incomingRaw = cloudData.orders;
-        if(!Array.isArray(incomingRaw)){
-          incomingRaw = (incomingRaw && typeof incomingRaw === 'object') ? Object.values(incomingRaw) : [];
-        }
-
-        // UNION MERGE: Combines all orders by ID. A phone can NEVER erase another phone's orders!
-        const orderMap = new Map();
-        (S.orders || []).forEach(o => { if(o && o.id) orderMap.set(o.id, o); });
-        incomingRaw.map(normalizeOrder).filter(Boolean).forEach(o => orderMap.set(o.id, o));
-        
-        S.orders = Array.from(orderMap.values()).sort((a,b) => b.t - a.t);
         S.menu = cloudData.menu || defaultData.menu;
-        S.deletedOrders = (cloudData.deletedOrders || []).map(normalizeOrder).filter(Boolean);
         S.stockClosing = cloudData.stockClosing || {};
         S.cashReports = cloudData.cashReports || {};
+
+        // One-time automatic migration: if stall/data had legacy orders array, migrate each to /orders/{id}
+        if(Array.isArray(cloudData.orders) && cloudData.orders.length > 0){
+          cloudData.orders.forEach(lo => {
+            const norm = normalizeOrder(lo);
+            if(norm) db.collection('orders').doc(norm.id).set(norm, { merge: true }).catch(()=>{});
+          });
+        }
       } else {
         db.collection('stall').doc('data').set(defaultData);
-        S = defaultData;
       }
-
-      setStatus('Cloud Synced ✓', '#d3f9d8', '#2b8a3e');
       render();
     });
 
-    // Listen to separate incoming online orders
+    // 2. Real-time Orders Listener: Each order is an independent document. No device can erase history!
     db.collection('orders').onSnapshot(snapshot => {
-      let mergedNew = false;
+      const allCloudOrders = [];
       snapshot.forEach(docSnap => {
         const oData = normalizeOrder(docSnap.data());
-        if(oData && !oData.deleted && !S.orders.some(o => o.id === oData.id)){
-          S.orders.push(oData);
-          mergedNew = true;
-        }
+        if(oData) allCloudOrders.push(oData);
       });
-      if(mergedNew){
-        render();
-      }
+
+      // Sort by newest first
+      allCloudOrders.sort((a,b) => b.t - a.t);
+
+      S.orders = allCloudOrders.filter(o => !o.deleted);
+      S.deletedOrders = allCloudOrders.filter(o => o.deleted);
+
+      setStatus('Cloud Synced ✓', '#d3f9d8', '#2b8a3e');
+      render();
+    }, err => {
+      console.error(err);
+      setStatus('Offline / Error', '#ffe3e3', '#c92a2a');
     });
   } else {
     $('topBar').style.display = 'none';
@@ -388,7 +458,7 @@ function requireManagerPin(actionCallback){
       <div class="modal-header">
         <div>
           <b style="font-size:17px;color:#d9480f">🔐 Manager Authorization</b>
-          <div class="mu" style="font-size:12px">Protected: Higher-up authorization required</div>
+          <div class="mu" style="font-size:12px">Higher-up access only</div>
         </div>
         <button type="button" class="ghost" data-act="close_pin_modal">✕</button>
       </div>
@@ -438,44 +508,30 @@ function checkManagerPin(){
 
 function secureSoftDeleteOrder(orderId){
   requireManagerPin(() => {
-    const idx = S.orders.findIndex(o => o.id === orderId);
-    if(idx > -1){
-      const deletedOrder = S.orders[idx];
-      deletedOrder.deleted = true;
-      deletedOrder.deletedAt = Date.now();
-      deletedOrder.deletedBy = currentUser ? currentUser.email : 'Manager';
-
-      S.deletedOrders = S.deletedOrders || [];
-      S.deletedOrders.push(deletedOrder);
-      S.orders.splice(idx, 1);
-
-      db.collection('orders').doc(orderId).update({ deleted: true, status: 'voided' }).catch(()=>{});
-
-      save();
-      render();
+    db.collection('orders').doc(orderId).update({
+      deleted: true,
+      deletedAt: Date.now(),
+      deletedBy: currentUser ? currentUser.email : 'Manager'
+    }).then(() => {
       toast('Order securely voided & moved to Vault.');
-    }
+    }).catch(err => {
+      console.error(err);
+      toast('Error voiding order');
+    });
   });
 }
 
 function restoreOrderFromVault(orderId){
   requireManagerPin(() => {
-    const idx = (S.deletedOrders || []).findIndex(o => o.id === orderId);
-    if(idx > -1){
-      const restored = S.deletedOrders[idx];
-      restored.deleted = false;
-      delete restored.deletedAt;
-      delete restored.deletedBy;
-      restored.status = 'completed';
-
-      S.orders.push(restored);
-      S.deletedOrders.splice(idx, 1);
-
-      db.collection('orders').doc(orderId).update({ deleted: false, status: 'completed' }).catch(()=>{});
-      save();
-      render();
+    db.collection('orders').doc(orderId).update({
+      deleted: false,
+      status: 'completed'
+    }).then(() => {
       toast('Order restored to active records!');
-    }
+    }).catch(err => {
+      console.error(err);
+      toast('Error restoring order');
+    });
   });
 }
 
@@ -608,6 +664,7 @@ function calcWizardPrice(){
     if(activeWizard.snackType === 'ayam_gunting') p = 8.50;
     else if(activeWizard.snackType === 'fries') p = 5.00;
     else if(activeWizard.snackType === 'sosej_gunting') p = (activeWizard.sosejQty || 1) * 5.00;
+    else if(activeWizard.snackType === 'cola') p = 2.50;
   } else if(activeWizard.type === 'combo'){
     if(activeWizard.comboType === 'combo_a'){
       p = 10.90;
@@ -712,6 +769,7 @@ function renderWizardModal(){
           <button type="button" class="zus-btn ${activeWizard.snackType==='ayam_gunting'?'active':''}" data-act="wz_snack_type" data-val="ayam_gunting">🍗 Ayam Gunting (RM 8.50)</button>
           <button type="button" class="zus-btn ${activeWizard.snackType==='fries'?'active':''}" data-act="wz_snack_type" data-val="fries">🍟 French Fries (RM 5.00)</button>
           <button type="button" class="zus-btn ${activeWizard.snackType==='sosej_gunting'?'active':''}" data-act="wz_snack_type" data-val="sosej_gunting">🌭 Sosej Gunting (RM 5/pcs)</button>
+          <button type="button" class="zus-btn ${activeWizard.snackType==='cola'?'active':''}" data-act="wz_snack_type" data-val="cola">🥤 Cola (RM 2.50)</button>
         </div>
       </div>
 
@@ -902,7 +960,7 @@ function renderWizardModal(){
   if(oNotes) oNotes.addEventListener('input', e => { if(activeWizard) activeWizard.customText = e.target.value; });
 }
 
-// ----------------- 1. ORDER VIEW (WITH 1-TAP COLA) -----------------
+// ----------------- 1. ORDER VIEW -----------------
 function vOrder(){
   let total = 0;
 
@@ -951,7 +1009,7 @@ function vOrder(){
     <div class="menu-hero-btn" data-act="start_wizard" data-val="snacks">
       <span class="icon">🍗</span>
       <b>Snacks</b>
-      <span class="mu" style="font-size:12px">Ayam Gunting / Fries</span>
+      <span class="mu" style="font-size:12px">Ayam Gunting / Fries / Cola</span>
     </div>
     <div class="menu-hero-btn" data-act="start_wizard" data-val="combo">
       <span class="icon">🥤</span>
@@ -962,11 +1020,6 @@ function vOrder(){
       <span class="icon">🎓</span>
       <b>Student Combo</b>
       <span class="mu" style="font-size:12px">RM 5.00 Meals</span>
-    </div>
-    <div class="menu-hero-btn" data-act="quick_add_cola" style="background:rgba(217,72,15,0.06);border-color:var(--ac)">
-      <span class="icon">🥤</span>
-      <b style="color:var(--ac)">Cola</b>
-      <span style="font-size:12px;font-weight:800;color:var(--ac)">RM 2.50 (1-Tap)</span>
     </div>
     <div class="menu-hero-btn" data-act="start_wizard" data-val="others">
       <span class="icon">📝</span>
@@ -1007,7 +1060,7 @@ function vOrder(){
   </div>`;
 }
 
-// ----------------- 2. LIVE KITCHEN (SPLIT COLUMNS) -----------------
+// ----------------- 2. LIVE KITCHEN -----------------
 function vLive(){
   const todayKey = dkey(Date.now());
   const activeOrders = (S.orders || []).filter(o => !o.deleted && dkey(o.t) == todayKey && o.status != 'completed').sort((a,b) => b.t - a.t);
@@ -1432,7 +1485,11 @@ function vStock(){
       ${sec.items.map((item, iIdx) => `
         <div class="row">
           <span style="flex:1;font-size:14px">${iIdx + 1}. ${esc(item)}</span>
-          <input style="flex:1;max-width:180px;font-size:13px" placeholder="e.g. 5 pek" value="${esc(st.items[item] || '')}" data-ch="stkitem" data-name="${esc(item)}">
+          <div class="q">
+            <button type="button" class="sm" data-act="adj_stk" data-name="${esc(item)}" data-d="-1">−</button>
+            <input style="width:140px;font-size:13px;text-align:center" value="${esc(st.items[item] || '')}" data-ch="stkitem" data-name="${esc(item)}">
+            <button type="button" class="sm" data-act="adj_stk" data-name="${esc(item)}" data-d="1">+</button>
+          </div>
         </div>
       `).join('')}
     </div>
@@ -1447,7 +1504,7 @@ function vStock(){
   <button class="whatsapp-btn" data-act="copystockwa" style="margin-top:12px">📱 Copy WhatsApp Laporan Stok</button>`;
 }
 
-// ----------------- 7. CASH REPORT -----------------
+// ----------------- 7. CASH REPORT (AUTO NEXT-DAY OPENING) -----------------
 let curCashDate = dkey(Date.now());
 
 function getDayClosing(dStr){
@@ -1505,7 +1562,7 @@ function vCash(){
   if(cr.closing === '' || cr.closing === undefined || cr.isAutoClosing){
     cr.closing = expectedClosing.toFixed(2);
     cr.isAutoClosing = true;
-    save();
+    saveSettings();
   }
 
   const displayedClosing = cr.closing;
@@ -1553,6 +1610,29 @@ function vSet(){
       <span><b>Active Orders Loaded:</b></span>
       <b style="font-size:18px;color:var(--ok)">${activeCount} orders</b>
     </div>
+  </div>
+
+  <h2>🗄️ Deleted Orders Vault (${deletedCount})</h2>
+  <div class="card">
+    <p class="mu" style="margin-top:0">Orders deleted using the PIN are archived here. Requires manager PIN to open.</p>
+    <button class="ghost" data-act="toggle_vault_view" style="font-weight:bold;color:var(--claim)">
+      ${showDeletedVault ? 'Hide Deleted Orders Vault' : '🔓 Open Deleted Orders Vault'}
+    </button>
+    ${showDeletedVault ? `
+      <div style="margin-top:12px;border-top:1px dashed var(--bd);padding-top:10px">
+        ${(S.deletedOrders || []).map(o => `
+          <div style="background:var(--bg);padding:10px;border-radius:10px;margin-bottom:8px">
+            <div class="row">
+              <b>${esc(o.cust || 'Customer')} — ${money(o.total)}</b>
+              <button class="ghost" style="color:var(--ok);font-size:12px" data-act="restore_from_vault" data-id="${o.id}">♻️ Restore Order</button>
+            </div>
+            <div class="mu" style="font-size:12px">
+              Deleted on ${o.deletedAt ? new Date(o.deletedAt).toLocaleString() : 'N/A'} by ${esc(o.deletedBy || 'Manager')}
+            </div>
+          </div>
+        `).join('') || '<div class="mu">No orders in vault.</div>'}
+      </div>
+    ` : ''}
   </div>
 
   <h2>Menu &amp; Base Prices</h2>
@@ -1629,19 +1709,6 @@ document.addEventListener('click', async e => {
   if(a=='tab'){ tab = b.dataset.t; selDay = null; }
   else if(a=='settype'){ orderType = b.dataset.val; render(); }
 
-  // Quick 1-Tap Cola
-  else if(a=='quick_add_cola'){
-    cart.push({
-      lineId: uid(),
-      name: 'Cola',
-      unitPrice: 2.50,
-      qty: 1,
-      notes: []
-    });
-    render();
-    toast('Added 1× Cola (RM 2.50)');
-  }
-
   // Wizard Launchers
   else if(a=='start_wizard'){ openWizard(b.dataset.val); }
   else if(a=='close_wizard'){ activeWizard = null; renderWizardModal(); }
@@ -1686,6 +1753,7 @@ document.addEventListener('click', async e => {
         if(activeWizard.snackType === 'ayam_gunting') itemName = `Ayam Gunting (${activeWizard.flavour || 'Original'})`;
         else if(activeWizard.snackType === 'fries') itemName = `French Fries`;
         else if(activeWizard.snackType === 'sosej_gunting') itemName = `Sosej Gunting (${activeWizard.sosejQty || 1} pcs)`;
+        else if(activeWizard.snackType === 'cola') itemName = `Cola`;
       } else if(activeWizard.type === 'combo'){
         if(activeWizard.comboType === 'combo_a') itemName = `Combo A - Burger ${activeWizard.meat==='ayam'?'Ayam':'Daging'} + Fries + Coke`;
         else if(activeWizard.comboType === 'combo_b') itemName = `Combo B - Benjo${activeWizard.extraEggs>0?` (+${activeWizard.extraEggs} Eggs)`:''} + Fries + Coke`;
@@ -1761,20 +1829,16 @@ document.addEventListener('click', async e => {
       pay: payMethod
     };
 
-    S.orders.push(newOrder);
+    // Save strictly to its own document in /orders/{id}
+    await saveOrderToCloud(newOrder);
+
     cart = []; orderCust = ''; pickupTime = '';
-    save();
     toast('Order sent to kitchen!');
   }
 
   // Live Orders Actions
   else if(a=='setstatus'){
-    const ord = S.orders.find(o => o.id == id);
-    if(ord){
-      ord.status = b.dataset.st;
-      save();
-      db.collection('orders').doc(id).update({ status: b.dataset.st }).catch(()=>{});
-    }
+    db.collection('orders').doc(id).update({ status: b.dataset.st }).catch(()=>{});
   }
   else if(a=='open_edit_live'){
     const ord = S.orders.find(o => o.id == id);
@@ -1813,16 +1877,10 @@ document.addEventListener('click', async e => {
       const timeInput = $('editLivePickupTime');
       if(timeInput) editingLiveOrder.pickupTime = timeInput.value.trim();
 
-      const idx = S.orders.findIndex(o => o.id == editingLiveOrder.id);
-      if(idx > -1){
-        S.orders[idx] = editingLiveOrder;
-        save();
-        db.collection('orders').doc(editingLiveOrder.id).set(editingLiveOrder).catch(()=>{});
-        toast('Order updated!');
-      }
+      await db.collection('orders').doc(editingLiveOrder.id).set(editingLiveOrder);
+      toast('Order updated!');
       editingLiveOrder = null;
       renderEditLiveModal();
-      render();
     }
   }
 
@@ -1898,8 +1956,7 @@ document.addEventListener('click', async e => {
       }]
     };
 
-    S.orders.push(newOrder);
-    save();
+    await saveOrderToCloud(newOrder);
     toast(`Staff Meal sent! (Staff Pays: ${money(staffPay)})`);
     
     staffClaimState.addons = { special: false, patty: false, cheese: false, pattaya: false };
@@ -1909,7 +1966,7 @@ document.addEventListener('click', async e => {
     render();
   }
 
-  // ----------------- SECURITY PIN / VAULT DELETIONS -----------------
+  // ----------------- LOCKED SECURITY PIN ACTIONS -----------------
   else if(a=='request_del'){
     const k = b.dataset.k;
     if(k === 'order'){
@@ -1917,7 +1974,7 @@ document.addEventListener('click', async e => {
     } else if(k === 'menu'){
       requireManagerPin(() => {
         S.menu = S.menu.filter(o => o.id != id);
-        save();
+        saveSettings();
         render();
       });
     }
@@ -1929,6 +1986,31 @@ document.addEventListener('click', async e => {
   else if(a=='confirm_pin'){
     checkManagerPin();
   }
+  else if(a=='toggle_vault_view'){
+    requireManagerPin(() => {
+      showDeletedVault = !showDeletedVault;
+      render();
+    });
+  }
+  else if(a=='restore_from_vault'){
+    restoreOrderFromVault(id);
+  }
+
+  // Stock Smart Counter (+ and - buttons)
+  else if(a=='adj_stk'){
+    const name = b.dataset.name;
+    const delta = parseInt(b.dataset.d) || 0;
+    const todayStr = dkey(Date.now());
+    S.stockClosing = S.stockClosing || {};
+    if(!S.stockClosing[todayStr]){
+      S.stockClosing[todayStr] = JSON.parse(JSON.stringify(getStockForDate(todayStr)));
+    }
+    S.stockClosing[todayStr].items = S.stockClosing[todayStr].items || {};
+    const curVal = S.stockClosing[todayStr].items[name] || '';
+    S.stockClosing[todayStr].items[name] = adjustStockVal(curVal, delta);
+    saveSettings();
+    render();
+  }
 
   // Navigation & Reports
   else if(a=='day') selDay = id;
@@ -1936,17 +2018,17 @@ document.addEventListener('click', async e => {
   else if(a=='addmenu'){
     const n = $('mn').value.trim(), p = parseFloat($('mp').value);
     if(!n || isNaN(p)) return toast('Enter name and price');
-    S.menu.push({ id: uid(), name: n, price: p }); save();
+    S.menu.push({ id: uid(), name: n, price: p }); saveSettings();
   }
   else if(a=='copystockwa'){
     const st = getStockForDate(curStockDate); st.items = st.items || {};
-    let msg = `🍔 *SINGGAH CAFE*\n📋 *LAPORAN STOK CLOSING HARIAN*\n\n📅 Tarikh: ${formatDMY(curStockDate)}\n\n`;
+    let msg = `🍔 *SINGGAH CAFE*\n📋 *LAPORAN STOK CLOSING HARIAN DALAM CAFE*\n\n📅 Tarikh: ${formatDMY(curStockDate)}\n\n`;
     DEFAULT_STOCK_STRUCTURE.forEach(sec => {
       msg += `━━━━━━━━━━━━━━━━\n*${sec.title.toUpperCase()}*\n━━━━━━━━━━━━━━━━\n`;
       sec.items.forEach((item, idx) => { msg += `${idx + 1}. ${item}: ${st.items[item] || '-'}\n`; });
       msg += '\n';
     });
-    msg += `━━━━━━━━━━━━━━━━\n🛒 *7. BARANG PERLU RESTOCK*\n${st.restock || '-'}\n\n━━━━━━━━━━━━━━━━\n📝 *8. CATATAN CLOSING*\n━━━━━━━━━━━━━━━━\nBarang rosak / expired: ${st.expired || '-'}\nCatatan lain: ${st.notes || '-'}`;
+    msg += `━━━━━━━━━━━━━━━━\n🛒 *7. BARANG PERLU RESTOCK*\n${st.restock || '-'}\n\n*ambil stock di IK\n━━━━━━━━━━━━━━━━\n📝 *8. CATATAN CLOSING*\n━━━━━━━━━━━━━━━━\nBarang rosak / expired: ${st.expired || '-'}\nCatatan lain: ${st.notes || '-'}`;
     navigator.clipboard.writeText(msg).then(() => toast('✅ Laporan Stok disalin untuk WhatsApp!'));
   }
   else if(a=='copycashwa'){
@@ -1968,29 +2050,29 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', e => {
   const t = e.target, c = t.dataset.ch, id = t.dataset.id;
   if(!c) return;
-  if(c=='mn'){ const m = S.menu.find(x => x.id == id); if(t.value.trim()) m.name = t.value.trim(); save(); }
-  if(c=='mp'){ const m = S.menu.find(x => x.id == id); const p = parseFloat(t.value); if(!isNaN(p)) m.price = p; save(); }
+  if(c=='mn'){ const m = S.menu.find(x => x.id == id); if(t.value.trim()) m.name = t.value.trim(); saveSettings(); }
+  if(c=='mp'){ const m = S.menu.find(x => x.id == id); const p = parseFloat(t.value); if(!isNaN(p)) m.price = p; saveSettings(); }
   if(c=='stkdate'){ curStockDate = t.value; render(); }
   if(c=='stkitem'){
     const name = t.dataset.name; S.stockClosing = S.stockClosing || {};
     if(!S.stockClosing[curStockDate]) S.stockClosing[curStockDate] = JSON.parse(JSON.stringify(getStockForDate(curStockDate)));
     S.stockClosing[curStockDate].items = S.stockClosing[curStockDate].items || {};
-    S.stockClosing[curStockDate].items[name] = t.value; save();
+    S.stockClosing[curStockDate].items[name] = t.value; saveSettings();
   }
   if(c=='stkrestock'){
     S.stockClosing = S.stockClosing || {};
     if(!S.stockClosing[curStockDate]) S.stockClosing[curStockDate] = JSON.parse(JSON.stringify(getStockForDate(curStockDate)));
-    S.stockClosing[curStockDate].restock = t.value; save();
+    S.stockClosing[curStockDate].restock = t.value; saveSettings();
   }
   if(c=='stkexpired'){
     S.stockClosing = S.stockClosing || {};
     if(!S.stockClosing[curStockDate]) S.stockClosing[curStockDate] = JSON.parse(JSON.stringify(getStockForDate(curStockDate)));
-    S.stockClosing[curStockDate].expired = t.value; save();
+    S.stockClosing[curStockDate].expired = t.value; saveSettings();
   }
   if(c=='stknotes'){
     S.stockClosing = S.stockClosing || {};
     if(!S.stockClosing[curStockDate]) S.stockClosing[curStockDate] = JSON.parse(JSON.stringify(getStockForDate(curStockDate)));
-    S.stockClosing[curStockDate].notes = t.value; save();
+    S.stockClosing[curStockDate].notes = t.value; saveSettings();
   }
   if(c=='cashdate'){ curCashDate = t.value; render(); }
   if(c=='cashfield'){
@@ -2000,7 +2082,7 @@ document.addEventListener('change', e => {
     S.cashReports[curCashDate][f] = t.value;
     if(f === 'opening') S.cashReports[curCashDate].isAutoOpening = false;
     if(f === 'closing') S.cashReports[curCashDate].isAutoClosing = false;
-    save();
+    saveSettings();
   }
 });
 </script>

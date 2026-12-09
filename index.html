@@ -36,7 +36,6 @@ input.n{width:90px}.tot{font-size:24px;font-weight:800}.mu{color:var(--mu);font-
 .status-pill{font-size:11px;padding:3px 8px;border-radius:10px;background:#e9ecef;color:#495057}
 .login-box{max-width:360px;margin:40px auto;background:var(--card);border:1px solid var(--bd);padding:24px;border-radius:16px}
 
-/* Large Order Type Buttons */
 .type-toggle{display:flex;gap:8px;margin:10px 0}
 .type-btn{flex:1;padding:16px 6px;border:2.5px solid var(--bd);background:var(--card);color:var(--tx);font-weight:800;font-size:16px;border-radius:14px;text-align:center;min-height:56px;display:flex;align-items:center;justify-content:center}
 .type-btn.active{border-color:var(--ac);background:rgba(255,107,0,0.12);color:var(--ac)}
@@ -103,7 +102,6 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-// Updated Stock Structure with Kimball, Tepung Ubi, and Minyak Masak
 const DEFAULT_STOCK_STRUCTURE = [
   {
     title: "🥩 1. PATTY & TELUR & FRIES",
@@ -305,8 +303,7 @@ function normalizeOrder(o){
     total: Number(o.total) || calcTotal,
     items: items,
     deleted: !!o.deleted,
-    deletedAt: o.deletedAt || null,
-    deletedBy: o.deletedBy || null
+    deletedAt: o.deletedAt || null
   };
 }
 
@@ -354,8 +351,6 @@ function setStatus(text, bg='#e9ecef', col='#495057'){
   if(s){ s.textContent = text; s.style.background = bg; s.style.color = col; }
 }
 
-// ----------------- DATE-BASED INDEPENDENT SAVING -----------------
-// Saves settings, menu, and syncs dates independently so no device ever overwrites another day's data
 async function saveSettings(){
   if(!currentUser) return;
   try {
@@ -366,7 +361,6 @@ async function saveSettings(){
       cashReports: S.cashReports
     }, { merge: true });
 
-    // Also backup today's stock and cash to individual date documents
     const todayStr = dkey(Date.now());
     if(S.stockClosing[todayStr]){
       db.collection('dailyStock').doc(todayStr).set(S.stockClosing[todayStr]).catch(()=>{});
@@ -393,7 +387,7 @@ async function saveOrderToCloud(orderObj){
   }
 }
 
-// ----------------- ANTI-OVERWRITE UNION SYNC -----------------
+// ----------------- CLOUD SYNC -----------------
 auth.onAuthStateChanged(user => {
   currentUser = user;
   if(user){
@@ -427,7 +421,6 @@ auth.onAuthStateChanged(user => {
       });
 
       allCloudOrders.sort((a,b) => b.t - a.t);
-
       S.orders = allCloudOrders.filter(o => !o.deleted);
       S.deletedOrders = allCloudOrders.filter(o => o.deleted);
 
@@ -458,9 +451,9 @@ function renderLogin(err=''){
   </div>`;
 }
 
-// Simple, fast two-tap delete (No PIN required)
+// Simple Two-Tap Delete (NO PIN NEEDED)
 function delBtn(k,id){
-  return `<button class="ghost danger" data-act="del" data-k="${k}" data-id="${id}">${armed==k+id?'Tap to Confirm':'Delete'}</button>`;
+  return `<button type="button" class="ghost danger" data-act="del" data-k="${k}" data-id="${id}">${armed==k+id?'Tap to Confirm':'Delete'}</button>`;
 }
 
 function renderRemarksOptions(selected, isDaging, isAyamOrBenjo, customText = ''){
@@ -956,7 +949,6 @@ function vOrder(){
   <div class="card">
     <input id="custNameInput" placeholder="Customer Name / Table #" value="${esc(orderCust)}" style="width:100%" data-ch="cust">
     
-    <!-- BIGGER ORDER TYPE BUTTONS -->
     <div class="type-toggle">
       <button class="type-btn ${orderType=='pickup'?'active':''}" data-act="settype" data-val="pickup">🛍️ Walk-in</button>
       <button class="type-btn ${orderType=='delivery'?'active':''}" data-act="settype" data-val="delivery">🛵 Delivery</button>
@@ -971,7 +963,7 @@ function vOrder(){
     ` : ''}
 
     ${orderType === 'online' ? `
-      <div style="background:rgba(11,114,133,0.08);padding:10px 12px;border-radius:10px;margin:8px 0;border:1.5px solid #0b7285">
+      <div style="background:rgba(11,114,133,0.08);padding:10px 12px;border-radius:10px;margin:8px 0;border:1px solid #0b7285">
         <label style="font-weight:700;font-size:13px;color:#0b7285">⏰ Pickup Time Requested by Customer:</label>
         <input id="pickupTimeInput" placeholder="e.g. 8:30 PM / 15 mins" value="${esc(pickupTime)}" style="width:100%;margin-top:4px" data-ch="pickup_time">
       </div>
@@ -1558,7 +1550,7 @@ function vSet(){
 
   <h2>🗄️ Deleted Orders Vault (${deletedCount})</h2>
   <div class="card">
-    <p class="mu" style="margin-top:0">Orders deleted are safely archived here. They are never erased and can be restored anytime.</p>
+    <p class="mu" style="margin-top:0">Deleted orders are backed up here. You can restore them anytime.</p>
     <button class="ghost" data-act="toggle_vault_view" style="font-weight:bold;color:var(--claim)">
       ${showDeletedVault ? 'Hide Deleted Orders Vault' : '🔓 View Deleted Orders Vault'}
     </button>
@@ -1912,17 +1904,36 @@ document.addEventListener('click', async e => {
     render();
   }
 
-  // Deletions (Two-tap confirm, NO PIN required)
+  // Two-Tap Delete (NO PIN NEEDED AT ALL)
   else if(a=='del'){
     const k = b.dataset.k;
     if(armed != k+id){ armed = k+id; render(); return; }
     armed = null;
     if(k === 'order'){
-      secureSoftDeleteOrder(id);
+      const idx = S.orders.findIndex(o => o.id === id);
+      if(idx > -1){
+        const deletedOrder = S.orders[idx];
+        deletedOrder.deleted = true;
+        deletedOrder.deletedAt = Date.now();
+        S.deletedOrders = S.deletedOrders || [];
+        S.deletedOrders.push(deletedOrder);
+        S.orders.splice(idx, 1);
+        render();
+        toast('Order deleted.');
+
+        db.collection('orders').doc(id).update({
+          deleted: true,
+          deletedAt: Date.now(),
+          status: 'voided'
+        }).catch(() => {
+          db.collection('orders').doc(id).delete().catch(()=>{});
+        });
+      }
     } else if(k === 'menu'){
       S.menu = S.menu.filter(o => o.id != id);
       saveSettings();
       render();
+      toast('Menu item deleted.');
     }
   }
   else if(a=='toggle_vault_view'){
@@ -1930,7 +1941,22 @@ document.addEventListener('click', async e => {
     render();
   }
   else if(a=='restore_from_vault'){
-    restoreOrderFromVault(id);
+    const idx = (S.deletedOrders || []).findIndex(o => o.id === id);
+    if(idx > -1){
+      const restored = S.deletedOrders[idx];
+      restored.deleted = false;
+      delete restored.deletedAt;
+      restored.status = 'completed';
+      S.orders.push(restored);
+      S.deletedOrders.splice(idx, 1);
+      S.orders.sort((a,b) => b.t - a.t);
+      render();
+      toast('Order restored!');
+      db.collection('orders').doc(id).update({
+        deleted: false,
+        status: 'completed'
+      }).catch(()=>{});
+    }
   }
 
   // Stock Smart Counter (+ and - buttons)

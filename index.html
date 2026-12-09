@@ -24,7 +24,7 @@ button{font:inherit;cursor:pointer;border-radius:10px}
 
 .row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
 .q{display:flex;align-items:center;gap:6px}
-.sm{border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;width:38px;height:38px;font-size:18px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.sm{border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;width:40px;height:40px;font-size:18px;font-weight:bold;display:flex;align-items:center;justify-content:center}
 .big{flex:1;border:0;border-radius:12px;padding:16px;font-size:16px;font-weight:800;color:#fff;text-align:center;min-height:54px}
 .cash{background:var(--ok)}.qr{background:var(--blue)}
 .ghost{background:none;border:1.5px solid var(--bd);color:var(--mu);border-radius:10px;padding:8px 14px;font-weight:600}
@@ -35,8 +35,12 @@ input.n{width:90px}.tot{font-size:24px;font-weight:800}.mu{color:var(--mu);font-
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#212529;color:#fff;padding:12px 24px;border-radius:30px;display:none;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,0.2);font-weight:600}
 .status-pill{font-size:11px;padding:3px 8px;border-radius:10px;background:#e9ecef;color:#495057}
 .login-box{max-width:360px;margin:40px auto;background:var(--card);border:1px solid var(--bd);padding:24px;border-radius:16px}
-.type-toggle{display:flex;gap:6px;margin:8px 0}.type-btn{flex:1;padding:10px 4px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;font-size:13px;border-radius:10px;text-align:center}
-.type-btn.active{border-color:var(--ac);background:rgba(255,107,0,0.1);color:var(--ac)}
+
+/* Large Order Type Buttons */
+.type-toggle{display:flex;gap:8px;margin:10px 0}
+.type-btn{flex:1;padding:16px 6px;border:2.5px solid var(--bd);background:var(--card);color:var(--tx);font-weight:800;font-size:16px;border-radius:14px;text-align:center;min-height:56px;display:flex;align-items:center;justify-content:center}
+.type-btn.active{border-color:var(--ac);background:rgba(255,107,0,0.12);color:var(--ac)}
+
 .tag{display:inline-block;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:800;text-transform:uppercase}
 .tag-pickup{background:#e7f5ff;color:#1971c2}
 .tag-delivery{background:#fff3bf;color:#d9480f}
@@ -80,7 +84,6 @@ input.n{width:90px}.tot{font-size:24px;font-weight:800}.mu{color:var(--mu);font-
 <div id="toast"></div>
 <div id="wizardModal" style="display:none"></div>
 <div id="editLiveModal" style="display:none"></div>
-<div id="pinModal" style="display:none"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
@@ -100,9 +103,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-// ----------------- SECRET MANAGER PIN -----------------
-const SECRET_MANAGER_PIN = "9999"; 
-
+// Updated Stock Structure with Kimball, Tepung Ubi, and Minyak Masak
 const DEFAULT_STOCK_STRUCTURE = [
   {
     title: "🥩 1. PATTY & TELUR & FRIES",
@@ -134,7 +135,7 @@ const DEFAULT_STOCK_STRUCTURE = [
   {
     title: "🥫 4. SOS & BAHAN MASAKAN",
     items: [
-      "Sos Blackpepper Ramly", 
+      "Sos Blackpepper Kimball", 
       "Sos Cili", 
       "Mayonis", 
       "Sos Tiram", 
@@ -147,7 +148,9 @@ const DEFAULT_STOCK_STRUCTURE = [
       "Serbuk Lada Putih", 
       "Serbuk Tomyam", 
       "Serbuk Cheese", 
-      "Serbuk Cili"
+      "Serbuk Cili",
+      "Tepung Ubi",
+      "Minyak Masak"
     ]
   },
   {
@@ -189,6 +192,8 @@ const defaultData = {
     {id:'m11', name:'Sosej Gunting', price:5.00},
     {id:'m12', name:'Cola', price:2.50}
   ],
+  orders: [],
+  deletedOrders: [],
   stockClosing: {}, 
   cashReports: {}   
 };
@@ -196,11 +201,10 @@ const defaultData = {
 let S = { ...defaultData, orders: [], deletedOrders: [] };
 let currentUser = null;
 let cart = []; 
-let tab = 'order', selDay = null;
-let orderCust = '', orderType = 'pickup', pickupTime = '';
+let tab = 'order', selDay = null, armed = null;
+let orderCust = '', orderType = 'pickup', pickupTime = '', deliveryAddress = '';
 let editingLiveOrder = null;
 let activeWizard = null;
-let pendingDeleteAction = null;
 let showDeletedVault = false;
 
 let staffClaimState = {
@@ -292,6 +296,7 @@ function normalizeOrder(o){
     cust: o.cust || o.customer || 'Walk-in',
     type: o.type || 'pickup',
     pickupTime: o.pickupTime || '',
+    deliveryAddress: o.deliveryAddress || '',
     status: o.status || 'completed',
     pay: o.pay || 'cash',
     staffName: o.staffName || '',
@@ -349,8 +354,8 @@ function setStatus(text, bg='#e9ecef', col='#495057'){
   if(s){ s.textContent = text; s.style.background = bg; s.style.color = col; }
 }
 
-// ----------------- ZERO-OVERWRITE SAVE -----------------
-// saveSettings() ONLY saves menu, stock, cashReports. It NEVER overwrites orders!
+// ----------------- DATE-BASED INDEPENDENT SAVING -----------------
+// Saves settings, menu, and syncs dates independently so no device ever overwrites another day's data
 async function saveSettings(){
   if(!currentUser) return;
   try {
@@ -360,6 +365,16 @@ async function saveSettings(){
       stockClosing: S.stockClosing,
       cashReports: S.cashReports
     }, { merge: true });
+
+    // Also backup today's stock and cash to individual date documents
+    const todayStr = dkey(Date.now());
+    if(S.stockClosing[todayStr]){
+      db.collection('dailyStock').doc(todayStr).set(S.stockClosing[todayStr]).catch(()=>{});
+    }
+    if(S.cashReports[todayStr]){
+      db.collection('dailyCash').doc(todayStr).set(S.cashReports[todayStr]).catch(()=>{});
+    }
+
     setStatus('Cloud Synced ✓', '#d3f9d8', '#2b8a3e');
   } catch(e) {
     console.error(e);
@@ -367,7 +382,6 @@ async function saveSettings(){
   }
 }
 
-// saveOrderToCloud() ONLY writes this specific order. It is IMPOSSIBLE to overwrite past orders!
 async function saveOrderToCloud(orderObj){
   try {
     setStatus('Saving Order...', '#fff3bf', '#e67700');
@@ -379,14 +393,13 @@ async function saveOrderToCloud(orderObj){
   }
 }
 
-// ----------------- REAL-TIME INDIVIDUAL ORDER SYNC -----------------
+// ----------------- ANTI-OVERWRITE UNION SYNC -----------------
 auth.onAuthStateChanged(user => {
   currentUser = user;
   if(user){
     $('topBar').style.display = 'block';
     setStatus('Connecting...', '#fff3bf', '#e67700');
     
-    // 1. Sync Settings & Stock (Without touching orders)
     db.collection('stall').doc('data').onSnapshot(doc => {
       if(doc.exists){
         const cloudData = doc.data() || {};
@@ -394,7 +407,6 @@ auth.onAuthStateChanged(user => {
         S.stockClosing = cloudData.stockClosing || {};
         S.cashReports = cloudData.cashReports || {};
 
-        // One-time automatic migration: if stall/data had legacy orders array, migrate each to /orders/{id}
         if(Array.isArray(cloudData.orders) && cloudData.orders.length > 0){
           cloudData.orders.forEach(lo => {
             const norm = normalizeOrder(lo);
@@ -407,7 +419,6 @@ auth.onAuthStateChanged(user => {
       render();
     });
 
-    // 2. Real-time Orders Listener: Each order is an independent document. No device can erase history!
     db.collection('orders').onSnapshot(snapshot => {
       const allCloudOrders = [];
       snapshot.forEach(docSnap => {
@@ -415,7 +426,6 @@ auth.onAuthStateChanged(user => {
         if(oData) allCloudOrders.push(oData);
       });
 
-      // Sort by newest first
       allCloudOrders.sort((a,b) => b.t - a.t);
 
       S.orders = allCloudOrders.filter(o => !o.deleted);
@@ -448,95 +458,9 @@ function renderLogin(err=''){
   </div>`;
 }
 
-// ----------------- LOCKED SECURITY PIN MODAL (SECRET) -----------------
-function requireManagerPin(actionCallback){
-  pendingDeleteAction = actionCallback;
-  const modal = $('pinModal');
-  modal.innerHTML = `
-  <div class="modal-overlay" id="pinOverlay">
-    <div class="modal-sheet" id="pinSheet" style="max-width:400px;margin:auto">
-      <div class="modal-header">
-        <div>
-          <b style="font-size:17px;color:#d9480f">🔐 Manager Authorization</b>
-          <div class="mu" style="font-size:12px">Higher-up access only</div>
-        </div>
-        <button type="button" class="ghost" data-act="close_pin_modal">✕</button>
-      </div>
-
-      <div class="modal-body" style="text-align:center">
-        <p style="font-size:14px;margin:8px 0 14px">Enter 4-Digit Manager PIN to continue:</p>
-        <input type="password" id="inputManagerPin" maxlength="8" placeholder="••••" style="font-size:24px;text-align:center;letter-spacing:6px;width:180px;padding:8px">
-        <div id="pinErrMsg" style="color:#e03131;font-size:13px;font-weight:700;margin-top:6px;display:none">Incorrect PIN! Access Denied.</div>
-      </div>
-
-      <div class="modal-footer" style="display:flex;gap:8px">
-        <button type="button" class="ghost" style="flex:1" data-act="close_pin_modal">Cancel</button>
-        <button type="button" class="big danger" style="flex:1;min-height:46px;padding:10px" data-act="confirm_pin">Authorize</button>
-      </div>
-    </div>
-  </div>`;
-  modal.style.display = 'block';
-
-  setTimeout(() => {
-    const input = $('inputManagerPin');
-    if(input){
-      input.focus();
-      input.addEventListener('keydown', e => { if(e.key === 'Enter') checkManagerPin(); });
-    }
-  }, 100);
-}
-
-function checkManagerPin(){
-  const input = $('inputManagerPin');
-  const entered = input ? input.value.trim() : '';
-
-  if(entered === SECRET_MANAGER_PIN){
-    $('pinModal').style.display = 'none';
-    if(typeof pendingDeleteAction === 'function'){
-      pendingDeleteAction();
-    }
-    pendingDeleteAction = null;
-  } else {
-    const err = $('pinErrMsg');
-    if(err) err.style.display = 'block';
-    if(input){
-      input.value = '';
-      input.focus();
-    }
-  }
-}
-
-function secureSoftDeleteOrder(orderId){
-  requireManagerPin(() => {
-    db.collection('orders').doc(orderId).update({
-      deleted: true,
-      deletedAt: Date.now(),
-      deletedBy: currentUser ? currentUser.email : 'Manager'
-    }).then(() => {
-      toast('Order securely voided & moved to Vault.');
-    }).catch(err => {
-      console.error(err);
-      toast('Error voiding order');
-    });
-  });
-}
-
-function restoreOrderFromVault(orderId){
-  requireManagerPin(() => {
-    db.collection('orders').doc(orderId).update({
-      deleted: false,
-      status: 'completed'
-    }).then(() => {
-      toast('Order restored to active records!');
-    }).catch(err => {
-      console.error(err);
-      toast('Error restoring order');
-    });
-  });
-}
-
+// Simple, fast two-tap delete (No PIN required)
 function delBtn(k,id){
-  return `<button class="ghost danger" data-act="request_del" data-k="${k}" data-id="${id}">Delete</button>`;
+  return `<button class="ghost danger" data-act="del" data-k="${k}" data-id="${id}">${armed==k+id?'Tap to Confirm':'Delete'}</button>`;
 }
 
 function renderRemarksOptions(selected, isDaging, isAyamOrBenjo, customText = ''){
@@ -1032,14 +956,22 @@ function vOrder(){
   <div class="card">
     <input id="custNameInput" placeholder="Customer Name / Table #" value="${esc(orderCust)}" style="width:100%" data-ch="cust">
     
+    <!-- BIGGER ORDER TYPE BUTTONS -->
     <div class="type-toggle">
       <button class="type-btn ${orderType=='pickup'?'active':''}" data-act="settype" data-val="pickup">🛍️ Walk-in</button>
       <button class="type-btn ${orderType=='delivery'?'active':''}" data-act="settype" data-val="delivery">🛵 Delivery</button>
       <button class="type-btn ${orderType=='online'?'active':''}" data-act="settype" data-val="online">🌐 Online Order</button>
     </div>
 
+    ${orderType === 'delivery' ? `
+      <div style="background:rgba(217,72,15,0.06);padding:10px 12px;border-radius:10px;margin:8px 0;border:1.5px solid var(--ac)">
+        <label style="font-weight:700;font-size:13px;color:var(--ac)">📍 Delivery Location / Address:</label>
+        <input id="deliveryAddressInput" placeholder="e.g. Kolej Melati Room 304 / Blok B-2" value="${esc(deliveryAddress)}" style="width:100%;margin-top:4px" data-ch="delivery_address">
+      </div>
+    ` : ''}
+
     ${orderType === 'online' ? `
-      <div style="background:rgba(11,114,133,0.08);padding:10px 12px;border-radius:10px;margin:8px 0;border:1px solid #0b7285">
+      <div style="background:rgba(11,114,133,0.08);padding:10px 12px;border-radius:10px;margin:8px 0;border:1.5px solid #0b7285">
         <label style="font-weight:700;font-size:13px;color:#0b7285">⏰ Pickup Time Requested by Customer:</label>
         <input id="pickupTimeInput" placeholder="e.g. 8:30 PM / 15 mins" value="${esc(pickupTime)}" style="width:100%;margin-top:4px" data-ch="pickup_time">
       </div>
@@ -1104,6 +1036,12 @@ function vLive(){
           <span class="tag ${statusClass}">${statusText}</span>
         </div>
       </div>
+
+      ${o.deliveryAddress ? `
+        <div style="background:#fff3bf;color:#d9480f;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:800;margin:6px 0">
+          📍 Deliver to: ${esc(o.deliveryAddress)}
+        </div>
+      ` : ''}
 
       ${o.pickupTime ? `
         <div style="background:#e3fafc;color:#0b7285;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:700;margin:6px 0">
@@ -1182,6 +1120,11 @@ function renderEditLiveModal(){
           <button type="button" class="type-btn ${o.type=='delivery'?'active':''}" data-act="set_edittype" data-val="delivery">🛵 Delivery</button>
           <button type="button" class="type-btn ${o.type=='online'?'active':''}" data-act="set_edittype" data-val="online">🌐 Online</button>
         </div>
+
+        ${o.type === 'delivery' ? `
+          <label class="mu" style="font-size:12px">Delivery Address:</label>
+          <input id="editLiveDeliveryAddress" value="${esc(o.deliveryAddress||'')}" placeholder="e.g. Kolej Melati Room 304" style="margin-bottom:10px">
+        ` : ''}
 
         ${o.type === 'online' ? `
           <label class="mu" style="font-size:12px">Pickup Time:</label>
@@ -1386,7 +1329,8 @@ function vDay(k){
         </div>
         <b>${money(o.total)}</b>
       </div>
-      <div class="mu" style="margin-top:6px">
+      ${o.deliveryAddress ? `<div class="mu" style="font-size:12px;color:#d9480f">📍 Delivery to: ${esc(o.deliveryAddress)}</div>` : ''}
+      <div class="mu" style="margin-top:4px">
         ${(o.items || []).map(i => `${i.q||1}× ${esc(i.n)}${i.note ? ` (${esc(i.note)})` : ''}`).join(', ')}
       </div>
       <div style="margin-top:6px">${delBtn('order', o.id)}</div>
@@ -1396,7 +1340,7 @@ function vDay(k){
 
 function vToday(){ const k = dkey(Date.now()); return `<h2>Today <span class="mu">${k}</span></h2>` + vDay(k); }
 
-// ----------------- 5. HISTORY (SHOWS ALL PAST DAYS & MONTHS) -----------------
+// ----------------- 5. HISTORY -----------------
 function vHist(){
   if(selDay) return `<button class="ghost" data-act="back" style="margin-top:12px">← Back to history</button><h2>${selDay}</h2>` + vDay(selDay);
   
@@ -1504,7 +1448,7 @@ function vStock(){
   <button class="whatsapp-btn" data-act="copystockwa" style="margin-top:12px">📱 Copy WhatsApp Laporan Stok</button>`;
 }
 
-// ----------------- 7. CASH REPORT (AUTO NEXT-DAY OPENING) -----------------
+// ----------------- 7. CASH REPORT -----------------
 let curCashDate = dkey(Date.now());
 
 function getDayClosing(dStr){
@@ -1592,7 +1536,7 @@ function vCash(){
   <button class="whatsapp-btn" data-act="copycashwa" style="margin-top:10px">📱 Copy WhatsApp Laporan Cash</button>`;
 }
 
-// ----------------- 8. SETTINGS (ZERO PIN VISIBILITY FOR STAFF) -----------------
+// ----------------- 8. SETTINGS -----------------
 function vSet(){
   const deletedCount = (S.deletedOrders || []).length;
   const activeCount = (S.orders || []).filter(o => !o.deleted).length;
@@ -1614,9 +1558,9 @@ function vSet(){
 
   <h2>🗄️ Deleted Orders Vault (${deletedCount})</h2>
   <div class="card">
-    <p class="mu" style="margin-top:0">Orders deleted using the PIN are archived here. Requires manager PIN to open.</p>
+    <p class="mu" style="margin-top:0">Orders deleted are safely archived here. They are never erased and can be restored anytime.</p>
     <button class="ghost" data-act="toggle_vault_view" style="font-weight:bold;color:var(--claim)">
-      ${showDeletedVault ? 'Hide Deleted Orders Vault' : '🔓 Open Deleted Orders Vault'}
+      ${showDeletedVault ? 'Hide Deleted Orders Vault' : '🔓 View Deleted Orders Vault'}
     </button>
     ${showDeletedVault ? `
       <div style="margin-top:12px;border-top:1px dashed var(--bd);padding-top:10px">
@@ -1624,10 +1568,10 @@ function vSet(){
           <div style="background:var(--bg);padding:10px;border-radius:10px;margin-bottom:8px">
             <div class="row">
               <b>${esc(o.cust || 'Customer')} — ${money(o.total)}</b>
-              <button class="ghost" style="color:var(--ok);font-size:12px" data-act="restore_from_vault" data-id="${o.id}">♻️ Restore Order</button>
+              <button class="ghost" style="color:var(--ok);font-size:12px" data-act="restore_from_vault" data-id="${o.id}">♻️ Restore</button>
             </div>
             <div class="mu" style="font-size:12px">
-              Deleted on ${o.deletedAt ? new Date(o.deletedAt).toLocaleString() : 'N/A'} by ${esc(o.deletedBy || 'Manager')}
+              Deleted on ${o.deletedAt ? new Date(o.deletedAt).toLocaleString() : 'N/A'}
             </div>
           </div>
         `).join('') || '<div class="mu">No orders in vault.</div>'}
@@ -1682,6 +1626,8 @@ document.addEventListener('input', e => {
   if(t.id === 'staffNameInput') staffClaimState.staffName = t.value;
   if(t.dataset.ch === 'cust') orderCust = t.value;
   if(t.dataset.ch === 'pickup_time') pickupTime = t.value;
+  if(t.dataset.ch === 'delivery_address') deliveryAddress = t.value;
+  if(t.id === 'editLiveDeliveryAddress' && editingLiveOrder) editingLiveOrder.deliveryAddress = t.value;
   if(t.id === 'editLivePickupTime' && editingLiveOrder) editingLiveOrder.pickupTime = t.value;
   if(t.dataset.ch === 'edit_it_name' && editingLiveOrder && editingLiveOrder.items[t.dataset.idx]) editingLiveOrder.items[t.dataset.idx].n = t.value;
   if(t.dataset.ch === 'edit_it_q' && editingLiveOrder && editingLiveOrder.items[t.dataset.idx]) editingLiveOrder.items[t.dataset.idx].q = +t.value || 1;
@@ -1691,10 +1637,8 @@ document.addEventListener('input', e => {
 document.addEventListener('click', async e => {
   if(e.target.id === 'wizardOverlay'){ activeWizard = null; renderWizardModal(); return; }
   if(e.target.id === 'editLiveOverlay'){ editingLiveOrder = null; renderEditLiveModal(); return; }
-  if(e.target.id === 'pinOverlay'){ $('pinModal').style.display = 'none'; pendingDeleteAction = null; return; }
   if(e.target.closest('#wizardSheet') && !e.target.closest('[data-act]')){ return; }
   if(e.target.closest('#editLiveSheet') && !e.target.closest('[data-act]')){ return; }
-  if(e.target.closest('#pinSheet') && !e.target.closest('[data-act]')){ return; }
 
   const b = e.target.closest('[data-act]'); if(!b) return;
   const a = b.dataset.act, id = b.dataset.id;
@@ -1706,7 +1650,7 @@ document.addEventListener('click', async e => {
     return;
   }
   if(a=='logout'){ await auth.signOut(); return; }
-  if(a=='tab'){ tab = b.dataset.t; selDay = null; }
+  if(a=='tab'){ tab = b.dataset.t; selDay = null; armed = null; }
   else if(a=='settype'){ orderType = b.dataset.val; render(); }
 
   // Wizard Launchers
@@ -1803,7 +1747,7 @@ document.addEventListener('click', async e => {
     cart = cart.filter(c => c.lineId != id);
     render();
   }
-  else if(a=='clear'){ cart = []; orderCust = ''; pickupTime = ''; render(); }
+  else if(a=='clear'){ cart = []; orderCust = ''; pickupTime = ''; deliveryAddress = ''; render(); }
   else if(a=='pay'){
     if(!cart.length){ toast('Add items first'); return; }
     
@@ -1822,6 +1766,7 @@ document.addEventListener('click', async e => {
       t: Date.now(),
       cust: custNameDisplay,
       type: orderType,
+      deliveryAddress: (orderType === 'delivery' ? deliveryAddress : ''),
       pickupTime: (orderType === 'online' ? pickupTime : ''),
       status: 'cooking',
       items,
@@ -1829,10 +1774,9 @@ document.addEventListener('click', async e => {
       pay: payMethod
     };
 
-    // Save strictly to its own document in /orders/{id}
     await saveOrderToCloud(newOrder);
 
-    cart = []; orderCust = ''; pickupTime = '';
+    cart = []; orderCust = ''; pickupTime = ''; deliveryAddress = '';
     toast('Order sent to kitchen!');
   }
 
@@ -1876,6 +1820,8 @@ document.addEventListener('click', async e => {
       if(custInput) editingLiveOrder.cust = custInput.value.trim() || 'Walk-in';
       const timeInput = $('editLivePickupTime');
       if(timeInput) editingLiveOrder.pickupTime = timeInput.value.trim();
+      const addrInput = $('editLiveDeliveryAddress');
+      if(addrInput) editingLiveOrder.deliveryAddress = addrInput.value.trim();
 
       await db.collection('orders').doc(editingLiveOrder.id).set(editingLiveOrder);
       toast('Order updated!');
@@ -1966,31 +1912,22 @@ document.addEventListener('click', async e => {
     render();
   }
 
-  // ----------------- LOCKED SECURITY PIN ACTIONS -----------------
-  else if(a=='request_del'){
+  // Deletions (Two-tap confirm, NO PIN required)
+  else if(a=='del'){
     const k = b.dataset.k;
+    if(armed != k+id){ armed = k+id; render(); return; }
+    armed = null;
     if(k === 'order'){
       secureSoftDeleteOrder(id);
     } else if(k === 'menu'){
-      requireManagerPin(() => {
-        S.menu = S.menu.filter(o => o.id != id);
-        saveSettings();
-        render();
-      });
+      S.menu = S.menu.filter(o => o.id != id);
+      saveSettings();
+      render();
     }
   }
-  else if(a=='close_pin_modal'){
-    $('pinModal').style.display = 'none';
-    pendingDeleteAction = null;
-  }
-  else if(a=='confirm_pin'){
-    checkManagerPin();
-  }
   else if(a=='toggle_vault_view'){
-    requireManagerPin(() => {
-      showDeletedVault = !showDeletedVault;
-      render();
-    });
+    showDeletedVault = !showDeletedVault;
+    render();
   }
   else if(a=='restore_from_vault'){
     restoreOrderFromVault(id);
